@@ -527,9 +527,20 @@ try {
     });
   }
 
-  // API: M3U Playlist Export for Roku / Smart TV M3U Players (e.g. M3U Playlist Player, IPTV Stream Player, Zapio)
+  // API: M3U Playlist Export for Roku / Smart TV M3U Players (serves verified live playlists first!)
   if (pathname === "/api/playlist.m3u" || pathname === "/playlist.m3u" || pathname === "/api/argentina.m3u" || pathname === "/argentina.m3u") {
     const onlyArg = pathname.includes("argentina") || String(parsed.query.country || "").toLowerCase() === "ar";
+    const staticFile = path.join(__dirname, onlyArg ? "argentina.m3u" : "playlist.m3u");
+    if (fs.existsSync(staticFile)) {
+      const verifiedBody = fs.readFileSync(staticFile, "utf8");
+      res.writeHead(200, {
+        "Content-Type": "audio/x-mpegurl; charset=utf-8",
+        "Content-Disposition": `inline; filename="${onlyArg ? "marianflix_argentina.m3u" : "marianflix_tv.m3u"}"`,
+        "Access-Control-Allow-Origin": "*",
+        "Cache-Control": "public, max-age=300"
+      });
+      return res.end(verifiedBody);
+    }
     const classifyArgSub = (ch) => {
       const t = String(ch.name || ch.title || "").toLowerCase();
       const c = String(ch.category || "").toLowerCase();

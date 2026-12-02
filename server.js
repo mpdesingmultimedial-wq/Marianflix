@@ -101,12 +101,6 @@ function rewriteHlsManifest(rawManifest, targetUrl, makeManifestUrl, makeAssetUr
     .join("\n");
 }
 
-function buildPlutoMasterUrl(channelId) {
-  const did = crypto.randomUUID();
-  const sid = crypto.randomUUID();
-  return `https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/${encodeURIComponent(channelId)}/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=${did}&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&sid=${sid}&serverSideAds=false`;
-}
-
 function swapTsPids(buf, pidA, pidB) {
   if (!pidA || !pidB || pidA === pidB) return buf;
   for (let off = 0; off + 188 <= buf.length; off += 188) {
@@ -541,7 +535,6 @@ function getLocalTvPlusChannels() {
         if (c.userAgent) ch.userAgent = String(c.userAgent);
         if (c.referrer) ch.referrer = String(c.referrer);
         if (c.needsProxy) ch.needsProxy = true;
-        if (c.plutoId) ch.plutoId = String(c.plutoId);
         return ch;
       });
       localTvPlusMtimeMs = st.mtimeMs;
@@ -563,6 +556,15 @@ const server = http.createServer((req, res) => {
       "Access-Control-Allow-Headers": "*"
     });
     return res.end();
+  }
+
+  // Healthcheck for Render & 24/7 uptime monitors
+  if (pathname === "/health" || pathname === "/ping") {
+    return sendJson(res, 200, {
+      ok: true,
+      channels: livePool.length,
+      uptimeSec: Math.floor(process.uptime())
+    });
   }
 
   // API: Shelve Pagination (v3/getShelveData with real releaseTime!)
@@ -670,7 +672,17 @@ const server = http.createServer((req, res) => {
     const baseMerged = [
       { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
       { id: "__ARGENTINA__", name: "Argentina" },
-      { id: "__LOCAL_CAT__:Pluto TV", name: "Pluto TV (Gratis HD)" },
+      { id: "__SUDAMERICA__", name: "Sudamérica" },
+      { id: "__LOCAL_CAT__:Plex TV", name: "Plex TV (Gratis HD)" },
+      { id: "__LOCAL_CAT__:Samsung TV Plus", name: "Samsung TV Plus (Gratis HD)" },
+      { id: "__LOCAL_CAT__:Uruguay", name: "Uruguay" },
+      { id: "__LOCAL_CAT__:Chile", name: "Chile" },
+      { id: "__LOCAL_CAT__:Colombia", name: "Colombia" },
+      { id: "__LOCAL_CAT__:Perú", name: "Perú" },
+      { id: "__LOCAL_CAT__:Paraguay", name: "Paraguay" },
+      { id: "__LOCAL_CAT__:Bolivia", name: "Bolivia" },
+      { id: "__LOCAL_CAT__:Ecuador", name: "Ecuador" },
+      { id: "__LOCAL_CAT__:Venezuela", name: "Venezuela" },
       { id: "__LOCAL_CAT__:Deportes", name: "Deportes" },
       { id: "__LOCAL_CAT__:Cine y Series", name: "Cine y Series" },
       { id: "__LOCAL_CAT__:Noticias", name: "Noticias" },
@@ -704,14 +716,33 @@ const server = http.createServer((req, res) => {
   }
 
   // API: M3U Playlist Export for Roku / Smart TV M3U Players (serves verified live playlists first!)
-  if (pathname === "/api/playlist.m3u" || pathname === "/playlist.m3u" || pathname === "/api/argentina.m3u" || pathname === "/argentina.m3u") {
+  if (
+    pathname === "/api/playlist.m3u" || pathname === "/playlist.m3u" ||
+    pathname === "/api/playlist_estable.m3u" || pathname === "/playlist_estable.m3u" ||
+    pathname === "/api/argentina.m3u" || pathname === "/argentina.m3u" ||
+    pathname === "/api/argentina_estable.m3u" || pathname === "/argentina_estable.m3u" ||
+    pathname === "/api/sudamerica.m3u" || pathname === "/sudamerica.m3u" ||
+    pathname === "/api/sudamerica_estable.m3u" || pathname === "/sudamerica_estable.m3u"
+  ) {
     const onlyArg = pathname.includes("argentina") || String(parsed.query.country || "").toLowerCase() === "ar";
-    const useProxyExport = String(parsed.query.proxy || "") === "1";
+    const onlySa = pathname.includes("sudamerica");
+    const isStableFile = pathname.includes("_estable.m3u");
+    const proxyMode = String(parsed.query.proxy || "").toLowerCase();
+    const useProxyExport = proxyMode === "1" || proxyMode === "smart";
     const proto = (req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || "http";
     const reqHost = req.headers.host || ("localhost:" + PORT);
     const origin = `${proto}://${reqHost}`;
 
-    const rewriteM3uBodyToProxy = (rawM3u) => {
+    const needsSmartProxyUrl = (u, ua, ref) => {
+      if (ua || ref || /^http:\/\//i.test(u)) return true;
+      try {
+        const p = new URL(u);
+        if (p.port && p.port !== "443" && p.port !== "80") return true;
+      } catch (_) {}
+      return false;
+    };
+
+    const rewriteM3uBodyToProxy = (rawM3u, smartOnly) => {
       const lines = String(rawM3u || "").split(/\r?\n/);
       let pendingUa = "";
       let pendingRef = "";
@@ -733,11 +764,8 @@ const server = http.createServer((req, res) => {
           return line;
         }
         if (t && !t.startsWith("#") && /^https?:\/\//i.test(t)) {
-          const plutoM = /pluto\.tv\/stitch\/hls\/channel\/([^/]+)\//i.exec(t);
-          let outUrl;
-          if (plutoM) {
-            outUrl = `${origin}/api/pluto/${encodeURIComponent(plutoM[1])}/master.m3u8`;
-          } else {
+          let outUrl = t;
+          if (!smartOnly || needsSmartProxyUrl(t, pendingUa, pendingRef)) {
             outUrl = `${origin}/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(t))}`;
             if (pendingUa) outUrl += `&ua=${encodeURIComponent(b64uEncode(pendingUa))}`;
             if (pendingRef) outUrl += `&ref=${encodeURIComponent(b64uEncode(pendingRef))}`;
@@ -751,13 +779,17 @@ const server = http.createServer((req, res) => {
       }).join("\n");
     };
 
-    const staticFile = path.join(__dirname, onlyArg ? "argentina.m3u" : "playlist.m3u");
+    const staticFileName = isStableFile
+      ? (onlyArg ? "argentina_estable.m3u" : (onlySa ? "sudamerica_estable.m3u" : "playlist_estable.m3u"))
+      : (onlyArg ? "argentina.m3u" : (onlySa ? "sudamerica.m3u" : "playlist.m3u"));
+    const outFileName = onlyArg ? "marianflix_argentina.m3u" : (onlySa ? "marianflix_sudamerica.m3u" : "marianflix_tv.m3u");
+    const staticFile = path.join(__dirname, staticFileName);
     if (fs.existsSync(staticFile)) {
       const rawVerified = fs.readFileSync(staticFile, "utf8");
-      const verifiedBody = useProxyExport ? rewriteM3uBodyToProxy(rawVerified) : rawVerified;
+      const verifiedBody = useProxyExport ? rewriteM3uBodyToProxy(rawVerified, proxyMode === "smart") : rawVerified;
       res.writeHead(200, {
         "Content-Type": "audio/x-mpegurl; charset=utf-8",
-        "Content-Disposition": `inline; filename="${onlyArg ? "marianflix_argentina.m3u" : "marianflix_tv.m3u"}"`,
+        "Content-Disposition": `inline; filename="${outFileName}"`,
         "Access-Control-Allow-Origin": "*",
         "Cache-Control": useProxyExport ? "no-store" : "public, max-age=300"
       });
@@ -790,11 +822,14 @@ const server = http.createServer((req, res) => {
       return /\b(xxx|porno?|playboy|penthouse|hustler|brazzers|sextreme|dorcel|adulto|\+18|18\+)\b/.test(txt);
     };
     const cleanAttr = (s) => String(s || "").replace(/["\r\n]/g, " ").trim();
+    const saCats = new Set(["argentina", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
 
     let list = livePool.filter(c => c && c.streamUrl && /^https?:\/\//i.test(c.streamUrl) && !isAdultCh(c));
     if (onlyArg) {
       list = list.filter(c => String(c.category || "").toLowerCase() === "argentina");
       list.sort((a, b) => argPriority(a) - argPriority(b));
+    } else if (onlySa) {
+      list = list.filter(c => saCats.has(String(c.category || "").toLowerCase()));
     } else {
       const argChs = list.filter(c => String(c.category || "").toLowerCase() === "argentina").sort((a, b) => argPriority(a) - argPriority(b));
       const restChs = list.filter(c => String(c.category || "").toLowerCase() !== "argentina");
@@ -812,10 +847,10 @@ const server = http.createServer((req, res) => {
       lines.push(ch.streamUrl);
     });
     const rawBody = lines.join("\n") + "\n";
-    const body = useProxyExport ? rewriteM3uBodyToProxy(rawBody) : rawBody;
+    const body = useProxyExport ? rewriteM3uBodyToProxy(rawBody, proxyMode === "smart") : rawBody;
     res.writeHead(200, {
       "Content-Type": "audio/x-mpegurl; charset=utf-8",
-      "Content-Disposition": `inline; filename="${onlyArg ? "marianflix_argentina.m3u" : "marianflix_tv.m3u"}"`,
+      "Content-Disposition": `inline; filename="${outFileName}"`,
       "Access-Control-Allow-Origin": "*",
       "Cache-Control": useProxyExport ? "no-store" : "public, max-age=300"
     });
@@ -828,6 +863,12 @@ const server = http.createServer((req, res) => {
     if (rawCol === "__ARGENTINA__") {
       const localArg = livePool.filter(c => c.category.toLowerCase() === "argentina");
       return sendJson(res, 200, { channels: localArg });
+    }
+    if (rawCol === "__SUDAMERICA__") {
+      const saSet = new Set(["argentina", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
+      return sendJson(res, 200, {
+        channels: livePool.filter(c => saSet.has(String(c.category || "").toLowerCase()))
+      });
     }
     if (rawCol.startsWith("__LOCAL_CAT__:")) {
       const targetCat = rawCol.slice("__LOCAL_CAT__:".length).toLowerCase();
@@ -1169,45 +1210,6 @@ const server = http.createServer((req, res) => {
     );
   }
 
-  // API: Dynamic Pluto TV Stitcher Proxy (fresh sid & deviceId per session so streams never expire)
-  if (pathname.startsWith("/api/pluto/") && pathname.endsWith("/master.m3u8")) {
-    const channelId = decodeURIComponent(pathname.slice("/api/pluto/".length, -"/master.m3u8".length)).trim();
-    if (!channelId || channelId.includes("/")) {
-      res.writeHead(400, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
-      return res.end("Invalid Pluto channel ID");
-    }
-    const masterUrl = buildPlutoMasterUrl(channelId);
-    return proxyRequest(
-      masterUrl,
-      { "User-Agent": DEFAULT_LIVE_UA },
-      req,
-      res,
-      (status, headers, rawManifest, finalUrl) => {
-        if (status >= 400 || !String(rawManifest || "").trimStart().startsWith("#EXTM3U")) {
-          res.writeHead(status >= 400 ? 502 : 502, {
-            "Content-Type": "text/plain",
-            "Access-Control-Allow-Origin": "*",
-            "Cache-Control": "no-store"
-          });
-          return res.end(`Pluto upstream error (${status})`);
-        }
-        const rewritten = rewriteHlsManifest(
-          rawManifest,
-          finalUrl || masterUrl,
-          (abs) => `/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}`,
-          (abs) => `/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}`
-        );
-        res.writeHead(200, {
-          "Content-Type": "application/vnd.apple.mpegurl",
-          "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "no-store"
-        });
-        res.end(rewritten);
-      },
-      { useDnsx: false }
-    );
-  }
-
   // API: Generic Proxy for Custom VOD M3U streams
   if (pathname === "/api/proxy") {
     const targetUrl = String(parsed.query.url || "").trim();
@@ -1427,6 +1429,8 @@ const server = http.createServer((req, res) => {
       ".js": "application/javascript; charset=utf-8",
       ".json": "application/json; charset=utf-8",
       ".css": "text/css; charset=utf-8",
+      ".m3u": "audio/x-mpegurl; charset=utf-8",
+      ".m3u8": "application/vnd.apple.mpegurl; charset=utf-8",
       ".png": "image/png",
       ".svg": "image/svg+xml"
     };
@@ -1454,4 +1458,16 @@ server.listen(PORT, "0.0.0.0", () => {
       });
     } catch (_) {}
   }, 500);
+
+  // Render self-keepalive ping every 10 minutes when RENDER_EXTERNAL_URL is set
+  const renderExtUrl = String(process.env.RENDER_EXTERNAL_URL || "").trim().replace(/\/+$/, "");
+  if (renderExtUrl) {
+    setInterval(() => {
+      try {
+        const mod = renderExtUrl.startsWith("https://") ? https : http;
+        const r = mod.get(`${renderExtUrl}/health`, { timeout: 10000 }, (resp) => { resp.resume(); });
+        r.on("error", () => {});
+      } catch (_) {}
+    }, 10 * 60 * 1000);
+  }
 });

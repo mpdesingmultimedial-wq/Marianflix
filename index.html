@@ -1919,7 +1919,7 @@
       state.allLiveChannels = [...state.liveChannels];
       render();
 
-      // Load static live_channels.json (Mariantv_plus + verified Argentina & Pluto TV) so GitHub Pages & offline mode always have channels
+      // Load static live_channels.json (Argentina, Sudamérica, Plex TV, Samsung TV Plus y LATAM) so GitHub Pages & offline mode always have channels
       fetch("live_channels.json").then(r => r.ok ? r.json() : null).then(arr => {
         if (Array.isArray(arr) && arr.length) {
           const normalized = arr.filter(c => c && c.id && c.streamUrl).map((c, idx) => {
@@ -1938,7 +1938,6 @@
             if (c.userAgent) ch.userAgent = String(c.userAgent);
             if (c.referrer) ch.referrer = String(c.referrer);
             if (c.needsProxy) ch.needsProxy = true;
-            if (c.plutoId) ch.plutoId = String(c.plutoId);
             return ch;
           });
           const seen = new Set(normalized.map(x => x.channelCode));
@@ -2053,6 +2052,10 @@
       if (cid === "__ALL_MERGED__" || cid === "__MARIANTV__" || cid === "76182") return list;
       if (cid === "__ARGENTINA__") {
         return list.filter(c => /argentina/i.test(String(c.category || "")) || /\b(telefe|el trece|eltrece|tn|c5n|a24|cronica|crónica|américa tv|america tv|canal 9|tv pública|tyc|net tv|canal 26)\b/i.test(String(c.name || c.title || "")));
+      }
+      if (cid === "__SUDAMERICA__") {
+        const saCats = new Set(["argentina", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
+        return list.filter(c => saCats.has(String(c.category || "").toLowerCase()));
       }
       if (cid.startsWith("__LOCAL_CAT__:")) {
         const target = cid.slice("__LOCAL_CAT__:".length).toLowerCase();
@@ -4452,9 +4455,6 @@
     }
     function buildLiveProxyUrl(streamUrl, chObj) {
       const base = API_BASE || "";
-      if (chObj && chObj.plutoId) {
-        return `${base}/api/pluto/${encodeURIComponent(chObj.plutoId)}/master.m3u8`;
-      }
       let out = `${base}/api/live-proxy/m3u8?u=${encodeURIComponent(toBase64Url(streamUrl))}`;
       if (chObj && chObj.userAgent) out += `&ua=${encodeURIComponent(toBase64Url(chObj.userAgent))}`;
       if (chObj && chObj.referrer) out += `&ref=${encodeURIComponent(toBase64Url(chObj.referrer))}`;
@@ -4462,7 +4462,7 @@
     }
     function shouldPreferProxy(streamUrl, chObj) {
       if (!canUseServerProxy() || !streamUrl) return false;
-      if (chObj && (chObj.plutoId || chObj.needsProxy || chObj.userAgent || chObj.referrer)) return true;
+      if (chObj && (chObj.needsProxy || chObj.userAgent || chObj.referrer)) return true;
       if (typeof location !== "undefined" && location.protocol === "https:" && /^http:\/\//i.test(streamUrl)) return true;
       if (/:(1935|19360|4444|30443|4433|3249|3641|3637|3031|3391|5443|3922|8081|8080|8000|6060|9002|1503|48000)\b/.test(streamUrl)) return true;
       return false;

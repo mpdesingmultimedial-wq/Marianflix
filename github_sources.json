@@ -1,0 +1,174 @@
+{
+  "updatedAt": "2026-12-02T02:16:20.280Z",
+  "totalVerified": 2563,
+  "argentinaVerified": 186,
+  "sudamericaVerified": 882,
+  "categoryBreakdown": {
+    "Argentina": 186,
+    "Uruguay": 9,
+    "Chile": 190,
+    "Paraguay": 53,
+    "Bolivia": 74,
+    "Perú": 152,
+    "Ecuador": 53,
+    "Colombia": 103,
+    "Venezuela": 62,
+    "Plex TV": 274,
+    "Samsung TV Plus": 189,
+    "TV Abierta": 551,
+    "Noticias": 89,
+    "Entretenimiento": 163,
+    "Cine y Series": 259,
+    "Música": 84,
+    "Deportes": 16,
+    "Infantil": 29,
+    "Cultura y Ciencia": 27
+  },
+  "sources": [
+    {
+      "tag": "iptv_ar",
+      "url": "https://iptv-org.github.io/iptv/countries/ar.m3u",
+      "fetchedCount": 226
+    },
+    {
+      "tag": "streams_ve",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ve.m3u",
+      "fetchedCount": 104
+    },
+    {
+      "tag": "free_ve",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8",
+      "fetchedCount": 9
+    },
+    {
+      "tag": "buddy_samsung_es",
+      "url": "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_es.m3u",
+      "fetchedCount": 192
+    },
+    {
+      "tag": "buddy_plex_mx",
+      "url": "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_mx.m3u",
+      "fetchedCount": 278
+    },
+    {
+      "tag": "iptv_uy",
+      "url": "https://iptv-org.github.io/iptv/countries/uy.m3u",
+      "fetchedCount": 52
+    },
+    {
+      "tag": "iptv_co",
+      "url": "https://iptv-org.github.io/iptv/countries/co.m3u",
+      "fetchedCount": 170
+    },
+    {
+      "tag": "iptv_py",
+      "url": "https://iptv-org.github.io/iptv/countries/py.m3u",
+      "fetchedCount": 109
+    },
+    {
+      "tag": "iptv_ve",
+      "url": "https://iptv-org.github.io/iptv/countries/ve.m3u",
+      "fetchedCount": 108
+    },
+    {
+      "tag": "iptv_cl",
+      "url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
+      "fetchedCount": 220
+    },
+    {
+      "tag": "streams_ar",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ar.m3u",
+      "fetchedCount": 249
+    },
+    {
+      "tag": "streams_cl",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cl.m3u",
+      "fetchedCount": 235
+    },
+    {
+      "tag": "free_cl",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_chile.m3u8",
+      "fetchedCount": 26
+    },
+    {
+      "tag": "free_ar",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_argentina.m3u8",
+      "fetchedCount": 13
+    },
+    {
+      "tag": "iptv_pe",
+      "url": "https://iptv-org.github.io/iptv/countries/pe.m3u",
+      "fetchedCount": 221
+    },
+    {
+      "tag": "free_py",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_paraguay.m3u8",
+      "fetchedCount": 0
+    },
+    {
+      "tag": "iptv_ec",
+      "url": "https://iptv-org.github.io/iptv/countries/ec.m3u",
+      "fetchedCount": 119
+    },
+    {
+      "tag": "streams_uy",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uy.m3u",
+      "fetchedCount": 10
+    },
+    {
+      "tag": "iptv_bo",
+      "url": "https://iptv-org.github.io/iptv/countries/bo.m3u",
+      "fetchedCount": 120
+    },
+    {
+      "tag": "free_pe",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_peru.m3u8",
+      "fetchedCount": 6
+    },
+    {
+      "tag": "camammoli_ar",
+      "url": "https://raw.githubusercontent.com/camammoli/iptv/master/canales.m3u",
+      "fetchedCount": 118
+    },
+    {
+      "tag": "streams_co",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/co.m3u",
+      "fetchedCount": 290
+    },
+    {
+      "tag": "streams_pe",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pe.m3u",
+      "fetchedCount": 267
+    },
+    {
+      "tag": "streams_bo",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/bo.m3u",
+      "fetchedCount": 153
+    },
+    {
+      "tag": "open_atlas_spa",
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/spa/all.m3u",
+      "fetchedCount": 3214
+    },
+    {
+      "tag": "iptv_latam",
+      "url": "https://iptv-org.github.io/iptv/regions/latam.m3u",
+      "fetchedCount": 2555
+    },
+    {
+      "tag": "streams_py",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/py.m3u",
+      "fetchedCount": 89
+    },
+    {
+      "tag": "streams_ec",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ec.m3u",
+      "fetchedCount": 101
+    },
+    {
+      "tag": "tdt",
+      "url": "https://www.tdtchannels.com/lists/tv.m3u",
+      "fetchedCount": 576
+    }
+  ]
+}

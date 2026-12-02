@@ -1,21 +1,22 @@
 {
-  "updatedAt": "2026-12-02T04:24:30.439Z",
-  "totalVerified": 1549,
-  "argentinaVerified": 221,
+  "updatedAt": "2026-12-02T12:57:19.421Z",
+  "totalVerified": 2911,
+  "argentinaVerified": 224,
   "radiosVerified": 20,
-  "mirrorGroups": 57,
-  "vodCount": 200,
+  "mirrorGroups": 81,
+  "vodCount": 0,
   "categoryBreakdown": {
-    "Argentina": 201,
-    "TV Abierta": 549,
-    "Noticias": 87,
-    "Entretenimiento": 177,
-    "Cine y Series": 328,
-    "Música": 89,
-    "Deportes": 21,
-    "Infantil": 39,
-    "Cultura y Ciencia": 38,
-    "Radios Argentina": 20
+    "Argentina": 204,
+    "TV Abierta": 827,
+    "Noticias": 165,
+    "Entretenimiento": 253,
+    "Series": 421,
+    "Música": 194,
+    "Deportes": 197,
+    "Infantil": 140,
+    "Documentales y Cultura": 155,
+    "Radios Argentina": 20,
+    "Películas": 335
   },
   "sources": [
     {
@@ -54,14 +55,39 @@
       "fetchedCount": 576
     },
     {
-      "tag": "nicor_arglo",
-      "url": "https://raw.githubusercontent.com/nicor1029/Argentina/refs/heads/main/arglo.m3u",
-      "fetchedCount": 40
+      "tag": "iptv_sports",
+      "url": "https://iptv-org.github.io/iptv/categories/sports.m3u",
+      "fetchedCount": 476
     },
     {
-      "tag": "annasophia_tv_official",
-      "url": "https://raw.githubusercontent.com/annasophiatejeiro-hue/TV/main/TV2.m3u8",
-      "fetchedCount": 749
+      "tag": "iptv_animation",
+      "url": "https://iptv-org.github.io/iptv/categories/animation.m3u",
+      "fetchedCount": 104
+    },
+    {
+      "tag": "iptv_movies",
+      "url": "https://iptv-org.github.io/iptv/categories/movies.m3u",
+      "fetchedCount": 528
+    },
+    {
+      "tag": "iptv_doc",
+      "url": "https://iptv-org.github.io/iptv/categories/documentary.m3u",
+      "fetchedCount": 184
+    },
+    {
+      "tag": "iptv_series",
+      "url": "https://iptv-org.github.io/iptv/categories/series.m3u",
+      "fetchedCount": 183
+    },
+    {
+      "tag": "iptv_kids",
+      "url": "https://iptv-org.github.io/iptv/categories/kids.m3u",
+      "fetchedCount": 369
+    },
+    {
+      "tag": "nicor_arglo",
+      "url": "https://raw.githubusercontent.com/nicor1029/Argentina/refs/heads/main/arglo.m3u",
+      "fetchedCount": 37
     },
     {
       "tag": "annasophia_radios",
@@ -69,14 +95,50 @@
       "fetchedCount": 39
     },
     {
+      "tag": "annasophia_tv_official",
+      "url": "https://raw.githubusercontent.com/annasophiatejeiro-hue/TV/main/TV2.m3u8",
+      "fetchedCount": 745
+    },
+    {
+      "tag": "lg_cl",
+      "url": "https://www.apsattv.com/cllg.m3u",
+      "fetchedCount": 75
+    },
+    {
+      "tag": "lg_pe",
+      "url": "https://www.apsattv.com/pelg.m3u",
+      "fetchedCount": 74
+    },
+    {
+      "tag": "lg_co",
+      "url": "https://www.apsattv.com/colg.m3u",
+      "fetchedCount": 74
+    },
+    {
       "tag": "lg_ar",
       "url": "https://www.apsattv.com/arlg.m3u",
-      "fetchedCount": 77
+      "fetchedCount": 75
     },
     {
       "tag": "lg_mx",
       "url": "https://www.apsattv.com/mxlg.m3u",
-      "fetchedCount": 143
+      "fetchedCount": 140
+    },
+    {
+      "tag": "lg_es",
+      "url": "https://www.apsattv.com/eslg.m3u",
+      "fetchedCount": 178
+    },
+    {
+      "tag": "xumo",
+      "url": "https://www.apsattv.com/xumo.m3u",
+      "fetchedCount": 365
+    },
+    {
+      "tag": "apk_mariantv_plus",
+      "url": "APK:Mariantv_plus/assets/live_channels.json",
+      "fetchedCount": 3537,
+      "verifiedAdded": 535
     }
   ]
 }

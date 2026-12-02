@@ -46,6 +46,9 @@ https://s5.mexside.net:1936/telemax/telemax/playlist.m3u8
 https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
 #EXTINF:-1 tvg-id="Net TV.ar" tvg-name="Net TV HD (Argentina)" tvg-logo="https://github.com/dvds1151/AR-TV/blob/22cc66e94bdbd51852f892b716eb60f54801f106/icons/02-Net.png?raw=true" group-title="Argentina - Aire y Nacional",Net TV HD (Argentina)
 https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream1/playlist.m3u8
+#EXTINF:-1 tvg-id="AMERICA TV.ar" tvg-name="América TV HD (Argentina)" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/america-ar.png?raw=true" group-title="Argentina - Aire y Nacional" http-user-agent="Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36",América TV HD (Argentina)
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36
+https://dai.google.com/linear/hls/event/OY2i_lL4SMyXE5Zaj4ULEg/master.m3u8
 #EXTINF:-1 tvg-id="mf_4cdc0cc06f" tvg-name="A24 (720p)" tvg-logo="" group-title="Argentina - Noticias" http-user-agent="Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36",A24 (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36
 https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
@@ -69,6 +72,8 @@ https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist108
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36
 #EXTVLCOPT:http-referrer=https://tn.com.ar/envivo/24hs
 https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8
+#EXTINF:-1 tvg-id="mf_aaee73c9e7" tvg-name="A24 Paraguay" tvg-logo="https://i.imgur.com/XWBmjBk.png" group-title="Argentina - Noticias",A24 Paraguay
+https://tv.mitvparaguay.com/hls?type=hls&id=a24
 #EXTINF:-1 tvg-id="mf_1d93010e6f" tvg-name="TyC Sports" tvg-logo="" group-title="Argentina - Deportes" http-user-agent="Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.166 Safari/537.36",TyC Sports
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.166 Safari/537.36
 https://live-04-11-tyc-app-web.vodgc.net/tyc24/index.m3u8
@@ -96,9 +101,6 @@ https://stmv6.voxtvhd.com.br/cineterror/cineterror/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_af46333f4a" tvg-name="Xtrema Acción" tvg-logo="https://i.imgur.com/z5NwizH.png" group-title="Argentina - Cine y Series" http-referrer="https://xtrematv.com/?p=1434",Xtrema Acción
 #EXTVLCOPT:http-referrer=https://xtrematv.com/?p=1434
 https://stmv6.voxtvhd.com.br/cineaccion/cineaccion/playlist.m3u8
-#EXTINF:-1 tvg-id="mf_a3d73475f0" tvg-name="Xtrema Cine Clasico" tvg-logo="https://i.imgur.com/j91M4Yf.png" group-title="Argentina - Cine y Series" http-referrer="https://xtrematv.com/?p=1460",Xtrema Cine Clasico
-#EXTVLCOPT:http-referrer=https://xtrematv.com/?p=1460
-https://stmv6.voxtvhd.com.br/cineclasico/cineclasico/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_7d8051ccde" tvg-name="Warner Channel South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Warner_TV_logo.svg/960px-Warner_TV_logo.svg.png" group-title="Argentina - Cine y Series",Warner Channel South
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/68.m3u8
 #EXTINF:-1 tvg-id="mf_2d447254ba" tvg-name="Space (1080p)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/SpaceLogo.svg/960px-SpaceLogo.svg.png" group-title="Argentina - Cine y Series",Space (1080p)
@@ -206,6 +208,8 @@ https://tv.streamcasthd.com:3895/live/laslenaslive.m3u8
 http://cambsasyplaya.gesell.com.ar/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_c462738426" tvg-name="CamTV Villa Gesell (MUELLE)" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Villa Gesell (MUELLE)
 https://cammuelle.gesell.com.ar/playlist.m3u8
+#EXTINF:-1 tvg-id="mf_b1d3e94946" tvg-name="Radio UP (1080p)" tvg-logo="https://radioup.com.ar/wp-content/uploads/2025/06/logo-radioup-footer.png" group-title="Argentina - Musica y Radio",Radio UP (1080p)
+https://iptv.ixfo.com.ar:30443/live/RadioUpTvStreaming/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_66036fe63f" tvg-name="Alterna TV (720p)" tvg-logo="" group-title="Argentina - Regional",Alterna TV (720p)
 https://tv.alterna.ar/live.m3u8
 #EXTINF:-1 tvg-id="mf_bdbfdee248" tvg-name="Canal Provincial (360p)" tvg-logo="https://i.imgur.com/bXHHtcb.png" group-title="Argentina - Regional",Canal Provincial (360p)
@@ -405,8 +409,6 @@ https://stmvideo3.livecastv.com/canal20/canal20/playlist.m3u8
 http://190.93.224.42/COMEDY-CENTRAL/index.m3u8
 #EXTINF:-1 tvg-id="mf_63307ccff3" tvg-name="Tooncast (1080p)" tvg-logo="https://i.imgur.com/3yXRbQy.png" group-title="Argentina - Regional",Tooncast (1080p)
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/69.m3u8
-#EXTINF:-1 tvg-id="mf_e569528b27" tvg-name="TCM Latin America South (1080p)" tvg-logo="https://i.imgur.com/QpDkrmT.png" group-title="Argentina - Regional",TCM Latin America South (1080p)
-http://45.171.64.30:6060/play/a014/index.m3u8
 #EXTINF:-1 tvg-id="mf_dd1d01d760" tvg-name="Canal 3 Pinamar" tvg-logo="https://i.imgur.com/IABFaH1.png" group-title="Argentina - Regional",Canal 3 Pinamar
 http://intelincloud01.com.ar/hls/cn3/index.m3u8
 #EXTINF:-1 tvg-id="mf_a8635c38d9" tvg-name="USA Network Latin America (1080p)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/USA_Network_logo_%282016%29.svg/960px-USA_Network_logo_%282016%29.svg.png" group-title="Argentina - Regional",USA Network Latin America (1080p)
@@ -421,6 +423,10 @@ http://arcast.net:1935/mp/mp/playlist.m3u8
 http://vivo.canal3tacural.com.ar:8081/hls/stream.m3u8
 #EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-name="Unife TV" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="Argentina - Regional",Unife TV
 https://5dcabf026b188.streamlock.net/StreamUnife/livestream/playlist.m3u8
+#EXTINF:-1 tvg-id="mf_7fcf7a3e97" tvg-name="Canal 7 Neuquen (1080p)" tvg-logo="https://i.ibb.co/BrvQsWm/C7neuquenlogo2023.png" group-title="Argentina - Regional",Canal 7 Neuquen (1080p)
+https://stream.arcast.com.ar/c7nq/ngrp:c7nq_all/playlist.m3u8
+#EXTINF:-1 tvg-id="mf_19c7dd96f2" tvg-name="Unife TV (720p)" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="Argentina - Regional",Unife TV (720p)
+https://cdn.mycloudstream.io/hls/live/broadcast/xundwjvp/index.m3u8
 #EXTINF:-1 tvg-id="RADIO ASPEN.ar" tvg-name="Radio Aspen 102.3" tvg-logo="https://play-lh.googleusercontent.com/NnOL-Z4t71cNG_ZDO97NIE_qX14srxwBEPF_9OS2XpU0NxSJhLCto9rL01ar24bif7LMxv9dzgm-o9b6b53K2mI=s0-br30" group-title="Radios Argentina" http-user-agent="iPhone",Radio Aspen 102.3
 #EXTVLCOPT:http-user-agent=iPhone
 https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN.mp3

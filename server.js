@@ -1041,13 +1041,14 @@ const server = http.createServer((req, res) => {
       { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
       { id: "__ARGENTINA__", name: "Argentina" },
       { id: "__LOCAL_CAT__:Radios Argentina", name: "Radios Argentina (FM/AM)" },
-      { id: "__LOCAL_CAT__:Cine y Series", name: "Cine y Series" },
+      { id: "__LOCAL_CAT__:Películas", name: "Películas" },
+      { id: "__LOCAL_CAT__:Series", name: "Series" },
       { id: "__LOCAL_CAT__:Deportes", name: "Deportes" },
-      { id: "__LOCAL_CAT__:Noticias", name: "Noticias" },
       { id: "__LOCAL_CAT__:Infantil", name: "Infantil" },
+      { id: "__LOCAL_CAT__:Noticias", name: "Noticias" },
+      { id: "__LOCAL_CAT__:Documentales y Cultura", name: "Documentales y Cultura" },
       { id: "__LOCAL_CAT__:Entretenimiento", name: "Entretenimiento" },
       { id: "__LOCAL_CAT__:Música", name: "Música" },
-      { id: "__LOCAL_CAT__:Cultura y Ciencia", name: "Cultura y Ciencia" },
       { id: "__LOCAL_CAT__:TV Abierta", name: "TV Abierta" },
       { id: "__MARIANTV__", name: "MarianTV+ (Directo)" }
     ];

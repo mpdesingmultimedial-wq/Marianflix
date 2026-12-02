@@ -15,6 +15,20 @@
       }
     ]
   },
+  "argentina_america_tv": {
+    "title": "América TV HD (Argentina)",
+    "category": "Argentina",
+    "mirrors": [
+      {
+        "url": "https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8",
+        "ua": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36"
+      },
+      {
+        "url": "https://dai.google.com/linear/hls/event/OY2i_lL4SMyXE5Zaj4ULEg/master.m3u8",
+        "ua": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36"
+      }
+    ]
+  },
   "argentina_net_tv": {
     "title": "NET TV (720p)",
     "category": "Argentina",
@@ -30,6 +44,18 @@
       },
       {
         "url": "http://45.226.205.96:48000/play/a09p/index.m3u8"
+      }
+    ]
+  },
+  "argentina_a24_paraguay": {
+    "title": "A24 Paraguay (1080p)",
+    "category": "Argentina",
+    "mirrors": [
+      {
+        "url": "https://a24-live.argosworkspace.com/a24/index.m3u8"
+      },
+      {
+        "url": "https://tv.mitvparaguay.com/hls?type=hls&id=a24"
       }
     ]
   },
@@ -103,6 +129,9 @@
       },
       {
         "url": "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8"
+      },
+      {
+        "url": "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist/amg00803-cnnfastinternational-cnnesponal-lges/playlist.m3u8?ads.deviceid=[DEVICE_ID]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.lat=[LMT]&ads.donotsell=[DNS]&ads.ua=[UA]&ads.ip=[IP]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.country=[COUNTRY]&ads.usprivacy=[US_PRIVACY]&ads.appstoreurl=[APP_STOREURL]&ads.bundleid=[APP_BUNDLE]&ads.appname=[APP_NAME]&ads.appversion=[APP_VERSION]&ads.devicetype=[DEVICE_TYPE]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.targetad=[TARGETAD_ALLOWED]&ads.fck=[FCK]&ads.viewsize=[VIEWSIZE]&ads.givn=[NONCE]&ads.dmake=[DEVICE_MAKE]&ads_google_ad_manager_nonce=google_ad_manager_nonce"
       }
     ]
   },
@@ -153,6 +182,30 @@
       },
       {
         "url": "http://45.166.93.156:9999/play/a0jo/index.m3u8"
+      }
+    ]
+  },
+  "tv_abierta_televida": {
+    "title": "Televida (Dominican Republic) (1080p)",
+    "category": "TV Abierta",
+    "mirrors": [
+      {
+        "url": "https://cnn.hostlagarto.com/televida/playlist.m3u8"
+      },
+      {
+        "url": "https://tls-cl.cdnz.cl/televida/live/playlist.m3u8"
+      }
+    ]
+  },
+  "tv_abierta_onda_tv": {
+    "title": "Onda TV (Dominican Republic) (720p)",
+    "category": "TV Abierta",
+    "mirrors": [
+      {
+        "url": "https://cnn.hostlagarto.com/ondatv/index.m3u8"
+      },
+      {
+        "url": "https://live-evg5.tv360.bitel.com.pe/bitel/onda/playlist.m3u8"
       }
     ]
   },
@@ -228,18 +281,6 @@
       }
     ]
   },
-  "tv_abierta_la_1_canarias": {
-    "title": "La 1 Canarias (720p)",
-    "category": "TV Abierta",
-    "mirrors": [
-      {
-        "url": "https://ztnr.rtve.es/ztnr/5190066.m3u8"
-      },
-      {
-        "url": "https://rtvelivestream.rtve.es/rtvesec/can/la1_can_main.m3u8"
-      }
-    ]
-  },
   "tv_abierta_digital_15": {
     "title": "Digital 15 (1080p)",
     "category": "TV Abierta",
@@ -269,6 +310,9 @@
         "url": "https://live2.telemicro.com.do/live/telecentrocast_1080p/playlist.m3u8",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:152.0) Gecko/20100101 Firefox/152.0",
         "ref": "https://telemicro.com.do/players/13tv/index_pc.php"
+      },
+      {
+        "url": "https://streamtv.intervenhosting.net:3531/live/telecentrovelive.m3u8"
       }
     ]
   },
@@ -382,18 +426,15 @@
       }
     ]
   },
-  "cine_y_series_popcorn_central": {
+  "series_popcorn_central": {
     "title": "Popcorn Central (1080p)",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://oly-ftvpc.otteravision.com/oly/ftvpc/ftvpc.m3u8"
       },
       {
         "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=16571&avod=1&coppa=0&td=6&is_lat=[LMT]&dnt=[DNS]&us_privacy=[US_PRIVACY]&did=[DEVICE_ID]&ip=[IP]&ua=[UA]&ifa_type=[IFA_TYPE]&app_bundle=[APP_BUNDLE]&app_store_url=[APP_STOREURL]&app_name=[APP_NAME]&custom_targeting=html5&custom_4=lg_channels_mx&player_height=720&player_width=1280&content_channel=lg_channels&content_dist_name=lg_channels&device_make=[DEVICE_MAKE]&device_model=[DEVICE_MODEL]&device_os=html5&consent=[GDPR_CONSENT]&gdpr=[GDPR]&gender=not_specified&yob=0&livestream=1&custom_param_0=[DEVICE_MODEL]&custom_param_1=tv&custom_param_2=[DEVICE_MAKE]&custom_param_3=[DEVICE_ID]&custom_param_4=lg_channels&custom_param_5=html5&fck=[FCK]&viewsize=[VIEWSIZE]&nonce=[NONCE]&keep_scte=1"
-      },
-      {
-        "url": "https://stream.ads.ottera.tv/playlist.m3u8?content_livestream=1&network_id=16571"
       }
     ]
   },
@@ -424,9 +465,9 @@
       }
     ]
   },
-  "cine_y_series_filmbox_festival": {
+  "series_filmbox_festival": {
     "title": "FILMBOX+ Festival HD (1080p)",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://nosignal1.antenaplay.ro/hls/fb-festival-hd/index.m3u8"
@@ -436,9 +477,9 @@
       }
     ]
   },
-  "cine_y_series_axn_latin_america": {
+  "series_axn_latin_america": {
     "title": "AXN Latin America",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://streaming.onnethn.com/AXN_HD/playlist.m3u8"
@@ -448,21 +489,9 @@
       }
     ]
   },
-  "cine_y_series_cine_western": {
-    "title": "Cine Western (France) (1080p)",
-    "category": "Cine y Series",
-    "mirrors": [
-      {
-        "url": "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8"
-      },
-      {
-        "url": "https://d2nq34q0i1r3la.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-awohw8g217ho8/CineWestern_ES.m3u8"
-      }
-    ]
-  },
-  "cine_y_series_kanal_d_drama": {
+  "series_kanal_d_drama": {
     "title": "Kanal D Drama",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01602-themahqfrance-vivekanald-samsungspain/playlist.m3u8"
@@ -472,9 +501,21 @@
       }
     ]
   },
-  "cine_y_series_mytime_movie_network": {
+  "noticias_bbc_drama": {
+    "title": "BBC Drama (1080p)",
+    "category": "Noticias",
+    "mirrors": [
+      {
+        "url": "https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8"
+      },
+      {
+        "url": "https://dbrb49pjoymg4.cloudfront.net/10001/99951497/hls/playlist.m3u8?ads.xumo_channelId=99951497&ads.xumo_streamId=99951497&ads.channelId=99951497&ads.channelName=BBCDrama_us&ads.caid=BBCDrama&ads.csid=xumo_[PLATFORM]_BBCDrama_ssai&ads._fw_coppa=0&ads.xumo_contentId=4346&ads.xumo_contentName=BBCDrama&ads.xumo_providerId=4346&ads.xumo_providerName=BBCDrama&ads._fw_ifa_type=[IFA_TYPE]&ads._fw_did=[IFA]&ads.amznappId=[AMZN_APP_ID]&ads.lat=[LAT]&ads.lon=[LON]&ads.os=[OS]&ads.osv=[OS_VERSION]&ads._fw_is_lat=[IS_LAT]&ads._fw_us_privacy=[CCPA_Value]&ads.genre=Action,GV,Drama,GD&ads._fw_content_category=[IAB_content_category]&ads._fw_content_language=[content_language]&ads._fw_content_genre=Action,GV,Drama,GD&ads._fw_content_rating=[content_rating]&ads._fw_deviceMake=[device_make]&ads._fw_device_model=[device_model]&ads.xumo_platform=[PLATFORM]&ads.site_id=[publica_site_id]&ads.appVersion=[APP_VERSION]&ads._fw_app_bundle=[app_bundle]&ads._fw_app_store_url=[app_store_url]&ads.appName=XumoPlay"
+      }
+    ]
+  },
+  "series_mytime_movie_network": {
     "title": "MyTime Movie Network (Mexico) (720p)",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://appletree-mytime-samsungmexico.amagi.tv/playlist.m3u8"
@@ -551,6 +592,18 @@
       }
     ]
   },
+  "entretenimiento_gusto_tv": {
+    "title": "Gusto TV (1080p)",
+    "category": "Entretenimiento",
+    "mirrors": [
+      {
+        "url": "https://e75fc053c0d2406fb74cdd71d77e1a7f.mediatailor.us-east-1.amazonaws.com/v1/master/f4e8c53a8367a5b58e20ce054ea3ce25a3e904d3/RakutenTV-eu_GustoTV/playlist.m3u8"
+      },
+      {
+        "url": "https://742a5e35.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZXNfR3VzdG9UVl9ITFM/playlist.m3u8"
+      }
+    ]
+  },
   "tv_abierta_cdn": {
     "title": "CDN",
     "category": "TV Abierta",
@@ -575,9 +628,9 @@
       }
     ]
   },
-  "cine_y_series_cine_sony": {
+  "series_cine_sony": {
     "title": "Cine Sony",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://a-cdn.klowdtv.com/live1/cine_720p/playlist.m3u8"
@@ -587,9 +640,21 @@
       }
     ]
   },
-  "cine_y_series_cine_friki": {
+  "noticias_estrella_news": {
+    "title": "Estrella News (1080p)",
+    "category": "Noticias",
+    "mirrors": [
+      {
+        "url": "https://estrella-news-oando.amagi.tv/playlist.m3u8"
+      },
+      {
+        "url": "https://dbrb49pjoymg4.cloudfront.net/10001/99991776/hls/playlist.m3u8?ads.xumo_channelId=99991776&ads._fw_ifa_type=[IFA_TYPE]&ads._fw_did=[IFA]&ads.amznappId=[AMZN_APP_ID]&ads.lat=[LAT]&ads.lon=[LON]&ads.os=[OS]&ads.osv=[OS_VERSION]&ads.asnw=&ads.caid=EstrellaNews&ads.csid=xumo_[PLATFORM]_EstrellaNews_ssai&ads._fw_is_lat=[IS_LAT]&ads._fw_us_privacy=[CCPA_Value]&ads._fw_coppa=0&ads.genre=[CONTENT_IMDB_GENRE]&ads._fw_content_category=[IAB_content_category]&ads._fw_content_language=es&ads._fw_content_genre=[content_genre]&ads._fw_content_rating=[content_rating]&ads.xumo_contentId=2641&ads.xumo_contentName=EstrellaNews&ads.xumo_providerId=2641&ads.xumo_providerName=EstrellaNews&ads._fw_deviceMake=[device_make]&ads._fw_device_model=[device_model]&ads.channelId=99991776&ads.xumo_platform=[PLATFORM]&ads.site_id=[publica_site_id]&ads.appName=xumo&ads.appVersion=[APP_VERSION]&ads._fw_app_bundle=[app_bundle]&ads._fw_app_store_url=[app_store_url]"
+      }
+    ]
+  },
+  "series_cine_friki": {
     "title": "Cine Friki",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "https://zylo-cinefriki-rakuten.amagi.tv/playlist.m3u8"
@@ -613,9 +678,9 @@
       }
     ]
   },
-  "cine_y_series_film": {
+  "series_film": {
     "title": "Film+ (Hungary)",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "http://88.212.7.14/live/film_plus_hun_atk/index.m3u8"
@@ -637,9 +702,9 @@
       }
     ]
   },
-  "cultura_y_ciencia_discovery_world": {
+  "documentales_y_cultura_discovery_world": {
     "title": "Discovery World (1080p)",
-    "category": "Cultura y Ciencia",
+    "category": "Documentales y Cultura",
     "mirrors": [
       {
         "url": "http://168.196.127.137:6001/play/a097/index.m3u8"
@@ -661,9 +726,9 @@
       }
     ]
   },
-  "cine_y_series_hbo_2": {
+  "series_hbo_2": {
     "title": "HBO 2 (Poland) (1080p)",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "http://185.227.34.179:8080/hbo-2-hd/index.m3u8"
@@ -673,15 +738,30 @@
       }
     ]
   },
-  "cine_y_series_axn_black": {
+  "series_axn_black": {
     "title": "AXN Black (Germany)",
-    "category": "Cine y Series",
+    "category": "Series",
     "mirrors": [
       {
         "url": "http://46.244.99.71:8181/stream/35/index.m3u8"
       },
       {
         "url": "http://85.14.32.26:8800/udp/239.100.10.17:5000"
+      },
+      {
+        "url": "http://92.114.85.87:8014/play/a00h/index.m3u8"
+      }
+    ]
+  },
+  "documentales_y_cultura_national_geographic": {
+    "title": "National Geographic (Mexico) (1080p)",
+    "category": "Documentales y Cultura",
+    "mirrors": [
+      {
+        "url": "http://138.121.15.230:9002/NAT-GEO/index.m3u8"
+      },
+      {
+        "url": "http://92.114.85.87:8006/play/a00a/index.m3u8"
       }
     ]
   },
@@ -710,6 +790,66 @@
       }
     ]
   },
+  "documentales_y_cultura_love_the_planet": {
+    "title": "Love The Planet",
+    "category": "Documentales y Cultura",
+    "mirrors": [
+      {
+        "url": "https://amg01821-amg01821c56-amgplt0046.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg01821-amg01821c56-amgplt0046/playlist.m3u8?ads.appname=[APP_NAME]&ads.appstoreurl=[APP_STOREURL]&ads.appversion=[APP_VERSION]&ads.bundleid=[APP_BUNDLE]&ads.country=[COUNTRY]&ads.deviceid=[DEVICE_ID]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.devicetype=[DEVICE_TYPE]&ads.donotsell=[DNS]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.ip=[IP]&ads.lat=[LMT]&ads.targetad=[TARGETAD_ALLOWED]&ads.ua=[UA]&ads.usprivacy=[US_PRIVACY]&coppa=0&ads.fck=[FCK]&ads.viewsize=[VIEWSIZE]&ads.givn=[NONCE]&ads.ic=[IAB_CATEGORY]"
+      },
+      {
+        "url": "https://amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk-apopw.amagi.tv/playlist/amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk/playlist.m3u8"
+      }
+    ]
+  },
+  "documentales_y_cultura_wildearth": {
+    "title": "WildEarth",
+    "category": "Documentales y Cultura",
+    "mirrors": [
+      {
+        "url": "https://wildearth-lg-ar.amagi.tv/hls/amagi_hls_data_wildearth-wildearth-lg-ar/CDN/master.m3u8?ads.deviceid=[DEVICE_ID]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.lat=[LMT]&ads.donotsell=[DNS]&ads.ua=[UA]&ads.ip=[IP]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.country=[COUNTRY]&ads.usprivacy=[US_PRIVACY]&ads.appstoreurl=[APP_STOREURL]&ads.bundleid=[APP_BUNDLE]&ads.appname=[APP_NAME]&ads.appversion=[APP_VERSION]&ads.devicetype=[DEVICE_TYPE]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.coppa=0&ads.targetad=[TARGETAD_ALLOWED]&fck=[FCK]&viewsize=[VIEWSIZE]&givn=[NONCE]&ads.givn=[NONCE]&ads.dmake=[DEVICE_MAKE]&ads.fck=[FCK]&ads.viewsize=[VIEWSIZE]"
+      },
+      {
+        "url": "https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8"
+      }
+    ]
+  },
+  "deportes_red_bull_tv": {
+    "title": "Red Bull TV",
+    "category": "Deportes",
+    "mirrors": [
+      {
+        "url": "https://e115ca7eea9f45628f59ee2d3b8cbba4.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-LG_AR/957/lgtv/hls/master/playlist.m3u8"
+      },
+      {
+        "url": "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      }
+    ]
+  },
+  "infantil_baby_shark_tv": {
+    "title": "BABY SHARK TV",
+    "category": "Infantil",
+    "mirrors": [
+      {
+        "url": "https://ads.its-newid.net/api/manifest.m3u8?tp=lg_channels&channel_name=babysharktv&channel_id=newid_061&mpf=efe2ead6-39af1962-ad452b35&apikey=48230e6b-1cea0097-15975f93-39af1962&auth=a9a56e67-9592d0b7-587e53de-e2e24a1b&ads.live=[CONTENT_LIVE]&ads.deviceid=[DEVICE_ID]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.lat=[LMT]&ads.donotsell=[DNS]&ads.ua=[UA]&ads.ip=[IP]&ads.gdpr=[GDPR]&ads.gdpr_consent=[GDPR_CONSENT]&ads.country=[COUNTRY]&ads.us_privacy=[US_PRIVACY]&ads.appstoreurl=[APP_STOREURL]&ads.bundleid=[APP_BUNDLE]&ads.appname=[APP_NAME]&ads.appversion=[APP_VERSION]&ads.devicetype=[DEVICE_TYPE]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.targetad=[TARGETAD_ALLOWED]&ads.fck=[FCK]&ads.viewsize=[VIEWSIZE]&ads.givn=[NONCE]&ads.deviceModelNumber=[WEBOS_VERSION]"
+      },
+      {
+        "url": "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8"
+      }
+    ]
+  },
+  "argentina_unife_tv": {
+    "title": "Unife TV",
+    "category": "Argentina",
+    "mirrors": [
+      {
+        "url": "https://5dcabf026b188.streamlock.net/StreamUnife/livestream/playlist.m3u8"
+      },
+      {
+        "url": "https://cdn.mycloudstream.io/hls/live/broadcast/xundwjvp/index.m3u8"
+      }
+    ]
+  },
   "argentina_camtv_villa_gesell": {
     "title": "CamTV Villa Gesell (Buenos Aires y Playa)",
     "category": "Argentina",
@@ -719,6 +859,164 @@
       },
       {
         "url": "http://cambsasyplaya.gesell.com.ar/playlist.m3u8"
+      }
+    ]
+  },
+  "peliculas_scares_by_shudder": {
+    "title": "Scares by Shudder",
+    "category": "Películas",
+    "mirrors": [
+      {
+        "url": "https://d3pxo1qcgzxtxs.cloudfront.net/10005/99951349/hls/playlist.m3u8?ads.xumo_channelId=99951349&ads.channelId=99951349&ads.csid=xumo_[PLATFORM]_AMCScaresbyShudder_ssai&ads._fw_is_lat=[IS_LAT]&ads._fw_us_privacy=[CCPA_Value]&ads._fw_coppa=0&ads._fw_did=[IFA_TYPE]:[IFA]&ads._fw_content_category=[IAB_content_category]&ads._fw_content_language=[content_language]&ads._fw_content_genre=[content_genre]&ads._fw_content_rating=[content_rating]&ads.xumo_contentId=4104&ads.xumo_contentName=AMCScaresbyShudder&ads.xumo_providerId=4104&ads.xumo_providerName=AMCScaresbyShudder&ads._fw_deviceMake=[device_make]&ads._fw_device_model=[device_model]&ads._fw_deviceType=3-Connected_TV&ads.xumo_platform=[PLATFORM]&ads.appVersion=[APP_VERSION]&ads._fw_app_bundle=[app_bundle]&ads._fw_app_store_url=[app_store_url]"
+      },
+      {
+        "url": "https://aka-live1050.delivery.roku.com/bf4fff9b-e81f-4dcb-baaf-71b75e091599/t2-origin/out/v1/live.m3u8"
+      }
+    ]
+  },
+  "peliculas_amc_thrillers": {
+    "title": "AMC Thrillers",
+    "category": "Películas",
+    "mirrors": [
+      {
+        "url": "https://d3pxo1qcgzxtxs.cloudfront.net/10005/99951377/hls/playlist.m3u8?ads.xumo_channelId=99951377&ads.channelId=99951377&ads.csid=xumo_[PLATFORM]_AMCAMCThrillers_ssai&ads._fw_is_lat=[IS_LAT]&ads._fw_us_privacy=[CCPA_Value]&ads._fw_coppa=0&ads._fw_did=[IFA_TYPE]:[IFA]&ads._fw_content_category=[IAB_content_category]&ads._fw_content_language=[content_language]&ads._fw_content_genre=[content_genre]&ads._fw_content_rating=[content_rating]&ads.xumo_contentId=4174&ads.xumo_contentName=AMCAMCThrillers&ads.xumo_providerId=4174&ads.xumo_providerName=AMCAMCThrillers&ads._fw_deviceMake=[device_make]&ads._fw_device_model=[device_model]&ads._fw_deviceType=3-Connected_TV&ads.xumo_platform=[PLATFORM]&ads.appVersion=[APP_VERSION]&ads._fw_app_bundle=[app_bundle]&ads._fw_app_store_url=[app_store_url]"
+      },
+      {
+        "url": "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8"
+      }
+    ]
+  },
+  "documentales_y_cultura_bloomberg_originals": {
+    "title": "Bloomberg Originals (1080p)",
+    "category": "Documentales y Cultura",
+    "mirrors": [
+      {
+        "url": "https://bloomberg.com/media-manifest/streams/qt.m3u8"
+      },
+      {
+        "url": "https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"
+      }
+    ]
+  },
+  "deportes_dd_sports": {
+    "title": "DD Sports (1080p)",
+    "category": "Deportes",
+    "mirrors": [
+      {
+        "url": "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index.m3u8"
+      },
+      {
+        "url": "https://cdn.pishow.tv/ott/live/1161/master.m3u8"
+      }
+    ]
+  },
+  "deportes_golf_channel": {
+    "title": "Golf Channel (United States) (576p)",
+    "category": "Deportes",
+    "mirrors": [
+      {
+        "url": "https://tvsen6.aynaott.com/golfchannel/index.m3u8"
+      },
+      {
+        "url": "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8"
+      }
+    ]
+  },
+  "documentales_y_cultura_like_gecko_chrome_149_0_0_0_safari_537_3_group_title_documentary_history": {
+    "title": "like Gecko) Chrome/149.0.0.0 Safari/537.3\" group-title=\"Documentary\",History (Bulgaria)",
+    "category": "Documentales y Cultura",
+    "mirrors": [
+      {
+        "url": "http://213.91.179.28:8000/play/a0c1",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3"
+      },
+      {
+        "url": "http://88.212.15.50/live/test_history/playlist.m3u8",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3"
+      }
+    ]
+  },
+  "documentales_y_cultura_history": {
+    "title": "History (Poland) (576i)",
+    "category": "Documentales y Cultura",
+    "mirrors": [
+      {
+        "url": "http://92.114.85.87:8015/play/a00c/index.m3u8"
+      },
+      {
+        "url": "http://91.235.165.117:8001/play/a08t/index.m3u8"
+      }
+    ]
+  },
+  "infantil_kika": {
+    "title": "KiKA (1080p)",
+    "category": "Infantil",
+    "mirrors": [
+      {
+        "url": "https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master.m3u8"
+      },
+      {
+        "url": "https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8"
+      }
+    ]
+  },
+  "tv_abierta_cadena_tv": {
+    "title": "Cadena TV (720p)",
+    "category": "TV Abierta",
+    "mirrors": [
+      {
+        "url": "https://tv.bitstreaming.net:3789/live/cdntvlive.m3u8"
+      },
+      {
+        "url": "https://live-evg10.tv360.bitel.com.pe/bitel/cadenatv/playlist.m3u8"
+      }
+    ]
+  },
+  "tv_abierta_soltv": {
+    "title": "SolTV (El Salvador) (720p)",
+    "category": "TV Abierta",
+    "mirrors": [
+      {
+        "url": "https://videostream.shockmedia.com.ar/hls/canalsoltv/canalsoltv.m3u8"
+      },
+      {
+        "url": "https://5790d294af2dc.streamlock.net/streamtv/streamtv/playlist.m3u8"
+      }
+    ]
+  },
+  "tv_abierta_tvr": {
+    "title": "TVR (Chile) (1080p)",
+    "category": "TV Abierta",
+    "mirrors": [
+      {
+        "url": "https://unlimited1-us.dps.live/tvr/tvr.smil/playlist.m3u8"
+      },
+      {
+        "url": "https://5924d3ad0efcf.streamlock.net/riojatv/riojatvlive/playlist.m3u8"
+      }
+    ]
+  },
+  "deportes_fightbox": {
+    "title": "FightBox",
+    "category": "Deportes",
+    "mirrors": [
+      {
+        "url": "https://webtvstream.bhtelecom.ba/fightbox.m3u8"
+      },
+      {
+        "url": "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8"
+      }
+    ]
+  },
+  "deportes_trace_sport_stars": {
+    "title": "Trace Sport Stars (1080p)",
+    "category": "Deportes",
+    "mirrors": [
+      {
+        "url": "https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8"
+      },
+      {
+        "url": "https://channels.trace.plus/Traceprod/TRACE_SPORT_STARS_sd/index.m3u8"
       }
     ]
   }

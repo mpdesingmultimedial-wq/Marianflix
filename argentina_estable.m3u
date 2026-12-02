@@ -1,6 +1,6 @@
-#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_AR1.xml.gz"
+#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_AR1.xml.gz,https://open-epg.com/files/argentina.xml.gz"
 #EXTINF:-1 tvg-id="mf_235cad4dcc" tvg-name="El Trece HD (Argentina)" tvg-logo="https://i.imgur.com/ZK7AQFg.png" group-title="Argentina - Aire y Nacional",El Trece HD (Argentina)
-https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9saXZldHJ4MDEudm9kZ2MubmV0L2VsdHJlY2V0di9pbmRleC5tM3U4&ref=aHR0cHM6Ly92b2RnYy5uZXQ
+https://marianflix.onrender.com/api/ch/argentina_el_trece/index.m3u8
 #EXTINF:-1 tvg-id="mf_f823e239be" tvg-name="El Trece Internacional Latin America" tvg-logo="https://i.imgur.com/Vo6prbh.png" group-title="Argentina - Aire y Nacional",El Trece Internacional Latin America
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovLzQ1LjE4NC4xMDkuMTAvbGl2ZS82OTM5M0VBRTZBREJDNjVBNjhGOTQyMDIyMzYyQTIwMi8yMy5tM3U4
 #EXTINF:-1 tvg-id="mf_23a6e5a216" tvg-name="El Trece (480p)" tvg-logo="" group-title="Argentina - Aire y Nacional",El Trece (480p)
@@ -26,25 +26,29 @@ https://nd106.republicaservers.com/hls/c8094/index.m3u8
 #EXTINF:-1 tvg-id="mf_5e82bed1d6" tvg-name="TV Publica Marcos Paz (720p)" tvg-logo="https://i.imgur.com/CRmY4Oi.png" group-title="Argentina - Aire y Nacional",TV Publica Marcos Paz (720p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9jYS5jZW50YXVyeWNoaWxlLmNvbToyNDQzL2hscy9tZWRpb3NwdWJsaWNvcy5tM3U4
 #EXTINF:-1 tvg-id="mf_356867da22" tvg-name="NET TV (720p)" tvg-logo="" group-title="Argentina - Aire y Nacional",NET TV (720p)
-https://unlimited6-cl.dps.live/nettv/nettv.smil/playlist.m3u8
+https://marianflix.onrender.com/api/ch/argentina_net_tv/index.m3u8
 #EXTINF:-1 tvg-id="mf_b6aa7ec7f3" tvg-name="Net TV HD (Argentina)" tvg-logo="https://i.imgur.com/EWmshtx.png" group-title="Argentina - Aire y Nacional",Net TV HD (Argentina)
 https://unlimited1-us.dps.live/nettv/nettv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_5dc43470bf" tvg-name="NET TV (1080p)" tvg-logo="https://i.imgur.com/IhJ0BjF.png" group-title="Argentina - Aire y Nacional",NET TV (1080p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovLzQ1LjIyNi4yMDUuOTY6NDgwMDAvcGxheS9hMDlwL2luZGV4Lm0zdTg
 #EXTINF:-1 tvg-id="mf_d8d1710e14" tvg-name="Telemax (Dominican Republic) (1080p)" tvg-logo="https://i.imgur.com/QvKmjvV.png" group-title="Argentina - Aire y Nacional",Telemax (Dominican Republic) (1080p)
-https://edge.essastream.com/telemax/tracks-v1a1/mono.m3u8
+https://marianflix.onrender.com/api/ch/argentina_telemax/index.m3u8
 #EXTINF:-1 tvg-id="mf_7e7c7f01cf" tvg-name="Telemax HD (Argentina)" tvg-logo="https://i.imgur.com/gfX0hdB.png" group-title="Argentina - Aire y Nacional",Telemax HD (Argentina)
 https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
 #EXTINF:-1 tvg-id="mf_40bad2df46" tvg-name="Ciudad TV Resistencia (720p)" tvg-logo="https://i.imgur.com/oL8SMTL.png" group-title="Argentina - Aire y Nacional",Ciudad TV Resistencia (720p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly82MTdjNTE3NWM5NzBiLnN0cmVhbWxvY2submV0OjQ0NDQvY2hhY29keGR0di9saXZlbmV3L3BsYXlsaXN0Lm0zdTg
 #EXTINF:-1 tvg-id="mf_c837b99db6" tvg-name="Telemax (Mexico) XEWH-TDT (1080p)" tvg-logo="https://i.imgur.com/klhTyDU.png" group-title="Argentina - Aire y Nacional",Telemax (Mexico) XEWH-TDT (1080p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9zNS5tZXhzaWRlLm5ldDoxOTM2L3RlbGVtYXgvdGVsZW1heC9wbGF5bGlzdC5tM3U4
+#EXTINF:-1 tvg-id="EL TRECE.ar" tvg-name="El Trece HD (Argentina)" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/eltrece-ar.png?raw=true" group-title="Argentina - Aire y Nacional",El Trece HD (Argentina)
+https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 tvg-id="Net TV.ar" tvg-name="Net TV HD (Argentina)" tvg-logo="https://github.com/dvds1151/AR-TV/blob/22cc66e94bdbd51852f892b716eb60f54801f106/icons/02-Net.png?raw=true" group-title="Argentina - Aire y Nacional",Net TV HD (Argentina)
+https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream1/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_4cdc0cc06f" tvg-name="A24 (720p)" tvg-logo="" group-title="Argentina - Noticias",A24 (720p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9nNS52eHJhbC1zbG8udHJhbnNwb3J0LmVkZ2UtYWNjZXNzLm5ldC9hMTIvbmdycDphMjQtMTAwMDU2X2FsbC9wbGF5bGlzdC5tM3U4P3NlbnNlPXRydWU&ua=TW96aWxsYS81LjAgKExpbnV4OyBBbmRyb2lkIDEzOyBQaXhlbCA3KSBBcHBsZVdlYktpdC81MzcuMzYgKEtIVE1MLCBjb21vIEdlY2tvKSBDaHJvbWUvMTEyLjAuMC4wIE1vYmlsZSBTYWZhcmkvNTM3LjM2
 #EXTINF:-1 tvg-id="mf_8083c1b62c" tvg-name="A24 Paraguay (1080p)" tvg-logo="https://i.imgur.com/XWBmjBk.png" group-title="Argentina - Noticias",A24 Paraguay (1080p)
 https://a24-live.argosworkspace.com/a24/index.m3u8
 #EXTINF:-1 tvg-id="mf_44313f6548" tvg-name="Canal 26" tvg-logo="" group-title="Argentina - Noticias",Canal 26
-https://60417ddeaf0d9.streamlock.net/telemetrika3/smil:telemetrika3.smil/playlist.m3u8
+https://marianflix.onrender.com/api/ch/argentina_canal_26/index.m3u8
 #EXTINF:-1 tvg-id="mf_11371dd743" tvg-name="Canal 26 Noticias HD (Argentina)" tvg-logo="https://i.imgur.com/5pAaVih.png" group-title="Argentina - Noticias",Canal 26 Noticias HD (Argentina)
 https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8
 #EXTINF:-1 tvg-id="mf_262a96e504" tvg-name="Canal 26 (Mexico) (1080p)" tvg-logo="https://i.imgur.com/PAvnVN9.png" group-title="Argentina - Noticias",Canal 26 (Mexico) (1080p)
@@ -55,8 +59,12 @@ https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunk
 https://videostream.shockmedia.com.ar/hls/mercuriotv/mercuriotv.m3u8
 #EXTINF:-1 tvg-id="mf_4ad583c054" tvg-name="24/7 Canal de Noticias (360p)" tvg-logo="https://i.imgur.com/4hDCB1M.png" group-title="Argentina - Noticias",24/7 Canal de Noticias (360p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9wYW5lbC5ob3N0LWxpdmUuY29tOjE5MzYwL2NuMjQ3dHYvY24yNDd0di5tM3U4
+#EXTINF:-1 tvg-id="mov-CNNEsp.cl" tvg-name="CNN en Español 🌎" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/world-latin-america/cnn-en-espanol-lam.png?raw=true" group-title="Argentina - Noticias",CNN en Español 🌎
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9hbWcwMDgwMy1jbm5mYXN0LWFtZzAwODAzYzMtbGctZXMtNTQ3Ny5wbGF5b3V0cy5ub3cuYW1hZ2kudHYvcGxheWxpc3QxMDgwcC5tM3U4
+#EXTINF:-1 tvg-id="TN.ar" tvg-name="TN (Todo Noticias)" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/tn-todo-noticias-ar.png?raw=true" group-title="Argentina - Noticias",TN (Todo Noticias)
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9saXZlLTAxLTAxLXRuLnZvZGdjLm5ldC9UTl9EQUlfQmV0YS9pbmRleC5tM3U4&ua=TW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzEyOC4wLjAuMCBTYWZhcmkvNTM3LjM2&ref=aHR0cHM6Ly90bi5jb20uYXIvZW52aXZvLzI0aHM
 #EXTINF:-1 tvg-id="mf_1d93010e6f" tvg-name="TyC Sports" tvg-logo="" group-title="Argentina - Deportes",TyC Sports
-https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9saXZlLTA0LTExLXR5Yy1hcHAtd2ViLnZvZGdjLm5ldC90eWMyNC9pbmRleC5tM3U4&ua=TW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTEuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzEzNC4wLjY5OTguMTY2IFNhZmFyaS81MzcuMzY
+https://marianflix.onrender.com/api/ch/argentina_tyc_sports/index.m3u8
 #EXTINF:-1 tvg-id="mf_fa9de00237" tvg-name="TyC Sports (1080p)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TyC_Sports_logo.svg/960px-TyC_Sports_logo.svg.png" group-title="Argentina - Deportes",TyC Sports (1080p)
 https://amg26268-amg26268c14-freelivesports-emea-10267.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg26268-sportsstudio-tycsports-freelivesportsemea/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_afed76bd43" tvg-name="TyC Sports USA" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TyC_Sports_logo.svg/960px-TyC_Sports_logo.svg.png" group-title="Argentina - Deportes",TyC Sports USA
@@ -133,8 +141,6 @@ https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovLzQ1LjE4NC4xMDkuMT
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovLzQ1LjE4NC4xMDkuMTAvbGl2ZS82OTM5M0VBRTZBREJDNjVBNjhGOTQyMDIyMzYyQTIwMi8zNy5tM3U4
 #EXTINF:-1 tvg-id="mf_46a0663d1b" tvg-name="Discovery Home & Health Latin America South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Discovery_H%26H_Logo_2022.webp/960px-Discovery_H%26H_Logo_2022.webp.png" group-title="Argentina - Documentales",Discovery Home & Health Latin America South
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovLzQ1LjE4NC4xMDkuMTAvbGl2ZS82OTM5M0VBRTZBREJDNjVBNjhGOTQyMDIyMzYyQTIwMi8zOS5tM3U4
-#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-name="Unife TV" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="Argentina - Documentales",Unife TV
-https://5dcabf026b188.streamlock.net/StreamUnife/livestream/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_db068dbbb1" tvg-name="Radio America TV (720p)" tvg-logo="https://i.imgur.com/8DXWU8z.png" group-title="Argentina - Musica y Radio",Radio America TV (720p)
 https://v2.tustreaming.cl/americamovil/index.m3u8
 #EXTINF:-1 tvg-id="mf_d3c3beb0cf" tvg-name="Radio TV Neuquen (720p)" tvg-logo="https://i.imgur.com/HXBLozl.png" group-title="Argentina - Musica y Radio",Radio TV Neuquen (720p)
@@ -163,6 +169,26 @@ https://srv4.zcast.com.br/chamametv/chamametv/playlist.m3u8
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly90dXZpZGVvb25saW5lLmNvbS5hcjozMzkxL2xpdmUvcmFkaW9jb25leGlvbmxpdmUubTN1OA
 #EXTINF:-1 tvg-id="mf_a710e232df" tvg-name="Radiocanal (1080p)" tvg-logo="https://i.ibb.co/NNyDWsz/download-8.png" group-title="Argentina - Musica y Radio",Radiocanal (1080p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovLzIwNC4xOTkuMy4yLy5tM3U4
+#EXTINF:-1 tvg-id="CANAL DE LA MUSICA.ar" tvg-name="CM El Canal de la Música" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/cm-el-canal-de-la-musica-ar.png?raw=true" group-title="Argentina - Musica y Radio",CM El Canal de la Música
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9wcmVwdWJsaXNoLmYucWFvdGljLm5ldC9iMDgvbmdycDpDTV9DYW5hbGRlbGFNdXNpY2EtMTAwMDQ0X2FsbC9DTV9DYW5hbGRlbGFNdXNpY2EtMTAwMDQ0XzcyMHAubTN1OA&ref=aHR0cHM6Ly92bWYuZWRnZS1hcHBzLm5ldA
+#EXTINF:-1 tvg-id="Musictop.ar" tvg-name="MusicTop" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/a2909ca32b47b29df8a65d0675e330b66313c7c9/logos/musica/CHmusictop.png?raw=true" group-title="Argentina - Musica y Radio",MusicTop
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovL3N0cmVhbS1ndGxjLnRlbGVjZW50cm8ubmV0LmFyL2hscy9tdXNpY3RvcGhscy9tYWluLm0zdTg
+#EXTINF:-1 tvg-id="Cosquín Rock Radio" tvg-name="Cosquín Rock Radio (Córdoba)" tvg-logo="https://comercial.cadena3.com/img/logo-cosquin-rock-radio.png" group-title="Argentina - Musica y Radio",Cosquín Rock Radio (Córdoba)
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9zbXQtdXNyLWVkZ2UwMS5zZW5zYS5jb20uYXIvb3V0cHV0L0VULTAxL2Nvc3F1aW5yb2NrL21hc3Rlci5tM3U4&ua=aVBob25l
+#EXTINF:-1 tvg-id="RADIO CADENA.ar" tvg-name="Radio Cadena 3 100.5 (Córdoba)" tvg-logo="https://cdn-1.webcatalog.io/catalog/cadena-3-argentina/cadena-3-argentina-icon.png?v=1720407871560" group-title="Argentina - Musica y Radio",Radio Cadena 3 100.5 (Córdoba)
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9zbXQtdXNyLWVkZ2UwMi5zZW5zYS5jb20uYXIvb3V0cHV0L0VULTAxL0NhZGVuYTMvbWFzdGVyLm0zdTg&ua=aVBob25l
+#EXTINF:-1 tvg-id="RADIO LATINA.ar" tvg-name="Radio Latina 101.1" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="Argentina - Musica y Radio",Radio Latina 101.1
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9zdHJlYW0tZ3RsYy50ZWxlY2VudHJvLm5ldC5hci9obHMvbGF0aW5hdHZobHMvMC9wbGF5bGlzdC5tM3U4P3VpZD1hYWVmYjhiNzE4OGY2ZDlkNjkzYjIwN2Y1Y2Y5YzI0MA&ua=TW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzE0OC4wLjAuMCBTYWZhcmkvNTM3LjM2
+#EXTINF:-1 tvg-id="Vorterix.ar" tvg-name="Vorterix" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHvorterix.png?raw=true" group-title="Argentina - Musica y Radio",Vorterix
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9wcmVwdWJsaXNoLmYucWFvdGljLm5ldDo0NDMvYTA4L25ncnA6dm9ydGVyaXhfdmlkZW8xLTIwMDU3X2FsbC92b3J0ZXJpeF92aWRlbzEtMjAwNTdfNzIwcC5tM3U4&ua=aVBob25l
+#EXTINF:-1 tvg-id="RADIO LATINA.ar_b2" tvg-name="Radio Latina 101.1" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="Argentina - Musica y Radio",Radio Latina 101.1
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9zdHJlYW0tZ3RsYy50ZWxlY2VudHJvLm5ldC5hci9obHMvcmFkaW9sYXRpbmFobHMvMC9wbGF5bGlzdC5tM3U4P3VpZD0wYTU5MmY2NWU0MDEwMTczMGI2OTQwMDc4NzFiOTA4Mw&ua=aVBob25l
+#EXTINF:-1 tvg-id="mf_caad40b15f" tvg-name="CamTV Las Leñas" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Las Leñas
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly90di5zdHJlYW1jYXN0aGQuY29tOjM4OTUvbGl2ZS9sYXNsZW5hc2xpdmUubTN1OA
+#EXTINF:-1 tvg-id="mf_e53983881d" tvg-name="CamTV Villa Gesell (Buenos Aires y Playa)" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Villa Gesell (Buenos Aires y Playa)
+https://marianflix.onrender.com/api/ch/argentina_camtv_villa_gesell/index.m3u8
+#EXTINF:-1 tvg-id="mf_c462738426" tvg-name="CamTV Villa Gesell (MUELLE)" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Villa Gesell (MUELLE)
+https://cammuelle.gesell.com.ar/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_66036fe63f" tvg-name="Alterna TV (720p)" tvg-logo="" group-title="Argentina - Regional",Alterna TV (720p)
 https://tv.alterna.ar/live.m3u8
 #EXTINF:-1 tvg-id="mf_bdbfdee248" tvg-name="Canal Provincial (360p)" tvg-logo="https://i.imgur.com/bXHHtcb.png" group-title="Argentina - Regional",Canal Provincial (360p)
@@ -328,7 +354,7 @@ https://streamlov.alsolnet.com/cadena103/live/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_755cdd1e65" tvg-name="Telesol (1080p)" tvg-logo="https://i.imgur.com/79sTxtP.png" group-title="Argentina - Regional",Telesol (1080p)
 https://cdn1.tvlin.net/open/telesol/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_c5d03bd04a" tvg-name="Cosmos Tv" tvg-logo="https://i0.wp.com/fmcosmos.com/wp-content/uploads/2021/11/COSMOS-TV.png" group-title="Argentina - Regional",Cosmos Tv
-https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly90di5tZWRpYWNwLmV1OjE5MzYwL2Nvc21vcy9jb3Ntb3MubTN1OA
+https://marianflix.onrender.com/api/ch/argentina_cosmos_tv/index.m3u8
 #EXTINF:-1 tvg-id="mf_c80100005b" tvg-name="NG Federal (720p)" tvg-logo="" group-title="Argentina - Regional",NG Federal (720p)
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly82MTdjNTE3NWM5NzBiLnN0cmVhbWxvY2submV0OjQ0NDQvdHZsaW5rL2xpdmUvcGxheWxpc3QubTN1OA
 #EXTINF:-1 tvg-id="mf_4ce7586e67" tvg-name="Caras TV (1080p)" tvg-logo="https://i.imgur.com/7dl4yQY.jpeg" group-title="Argentina - Regional",Caras TV (1080p)
@@ -373,3 +399,45 @@ https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovL3d3dy5jb25pbmZvLm
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovL2FyY2FzdC5uZXQ6MTkzNS9tcC9tcC9wbGF5bGlzdC5tM3U4
 #EXTINF:-1 tvg-id="mf_8c1247b6b1" tvg-name="Canal 3 Tacural" tvg-logo="https://i.imgur.com/RKvSa52.jpeg" group-title="Argentina - Regional",Canal 3 Tacural
 https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovL3Zpdm8uY2FuYWwzdGFjdXJhbC5jb20uYXI6ODA4MS9obHMvc3RyZWFtLm0zdTg
+#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-name="Unife TV" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="Argentina - Regional",Unife TV
+https://5dcabf026b188.streamlock.net/StreamUnife/livestream/playlist.m3u8
+#EXTINF:-1 tvg-id="RADIO ASPEN.ar" tvg-name="Radio Aspen 102.3" tvg-logo="https://play-lh.googleusercontent.com/NnOL-Z4t71cNG_ZDO97NIE_qX14srxwBEPF_9OS2XpU0NxSJhLCto9rL01ar24bif7LMxv9dzgm-o9b6b53K2mI=s0-br30" group-title="Radios Argentina",Radio Aspen 102.3
+https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN.mp3
+#EXTINF:-1 tvg-id="Blue 100.7" tvg-name="Radio Blue 100.7" tvg-logo="https://play-lh.googleusercontent.com/cdTmcCw1ehgO8w8-41GSHulXPY4mx5SFLjiB9JcGXdZXxFOt0pucF-dfGOunQ2X0jkg" group-title="Radios Argentina",Radio Blue 100.7
+https://playerservices.streamtheworld.com/api/livestream-redirect/BLUE_FM_100_7AAC.aac
+#EXTINF:-1 tvg-id="RADIO CADENA.ar_b2" tvg-name="Radio Cadena 3 100.5 (Córdoba)" tvg-logo="https://cdn-1.webcatalog.io/catalog/cadena-3-argentina/cadena-3-argentina-icon.png?v=1720407871560" group-title="Radios Argentina",Radio Cadena 3 100.5 (Córdoba)
+https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO3.mp3
+#EXTINF:-1 tvg-id="Cadena Heat 91.9" tvg-name="Radio Cadena Heat 91.9 (Córdoba)" tvg-logo="https://www.cadenaheat.com/img/logo-cadena-heat-1.png" group-title="Radios Argentina",Radio Cadena Heat 91.9 (Córdoba)
+https://playerservices.streamtheworld.com/api/livestream-redirect/CADENAHEAT_SC
+#EXTINF:-1 tvg-id="Disney 94.3" tvg-name="Radio Disney 94.3" tvg-logo="https://ar.radiodisney.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FLogoPlayer.217fc174.png&w=256&q=75" group-title="Radios Argentina",Radio Disney 94.3
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9wbGF5ZXJzZXJ2aWNlcy5zdHJlYW10aGV3b3JsZC5jb20vYXBpL2xpdmVzdHJlYW0tcmVkaXJlY3QvRElTTkVZX0FSR19CQV9BRFAubTN1OD9kaXN0PXdlYi1yYWRpb2Rpc25leQ&ua=aVBob25l
+#EXTINF:-1 tvg-id="DSports 103.1" tvg-name="Radio DSports 103.1" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiQoiOv2tOAVMJ3Z36mVFwYnZoyHsLR5ISKfb6lApmkn8P_Aj45KaDSo815IY-1vjjqgFr_xLQ8GdtnbVIYC2mX_JVT9sgqzbFX30wqqYiQIrT_t3vRxn2hqCOAuFkcvkzzUFEvW67Bl6b7jD5TCfJkDJqUKqRTqW8n06msTe5CiFQ9A5a7wliFam9G9VI/s1132/dsports.png" group-title="Radios Argentina",Radio DSports 103.1
+https://playerservices.streamtheworld.com/api/livestream-redirect/DSPORTSRADIOAAC_SC
+#EXTINF:-1 tvg-id="RADIO LA100.ar" tvg-name="Radio La 100 99.9" tvg-logo="https://cloudfront-arc.cienradios.com/la100/logo/logoog.png" group-title="Radios Argentina",Radio La 100 99.9
+https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56AAC.aac
+#EXTINF:-1 tvg-id="LNPlusMusica1049.ar" tvg-name="Radio LN+ música 104.9" tvg-logo="https://masmusica.lanacion.com.ar/assets/img/logo-masmusica.png" group-title="Radios Argentina",Radio LN+ música 104.9
+https://stream.radio.co/s2ed3bec0a/listen
+#EXTINF:-1 tvg-id="La Red 910" tvg-name="Radio La Red 910 (AM)" tvg-logo="https://media.a24.com/adjuntos/296/migration/images/2020/6/10/brcRLnEriw.png" group-title="Radios Argentina",Radio La Red 910 (AM)
+https://playerservices.streamtheworld.com/api/livestream-redirect/LA_RED_AM910AAC.aac
+#EXTINF:-1 tvg-id="RADIO LATINA.ar_b3" tvg-name="Radio Latina 101.1" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="Radios Argentina",Radio Latina 101.1
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9zdHJlYW0tZ3RsYy50ZWxlY2VudHJvLm5ldC5hci9obHMvcmFkaW9sYXRpbmFobHMvMC9wbGF5bGlzdC5tM3U4P3VpZD0wYTU5MmY2NWU0MDEwMTczMGI2OTQwMDc4NzFiOTA4Mw&ua=aVBob25l
+#EXTINF:-1 tvg-id="Mega 98.3" tvg-name="Radio Mega 98.3" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/2d/MEGA.png/revision/latest?cb=20201007173112" group-title="Radios Argentina",Radio Mega 98.3
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9tZWdhLnN0d2ViLnR2L21lZ2E5ODMvbGl2ZS9jaHVua3MubTN1OA&ua=aVBob25l
+#EXTINF:-1 tvg-id="Metro 95.1" tvg-name="Radio Metro 95.1" tvg-logo="https://escucharradios.com/sites/default/files/radio/logos/logo-radio-metro.png" group-title="Radios Argentina",Radio Metro 95.1
+https://playerservices.streamtheworld.com/api/livestream-redirect/METROAAC.aac
+#EXTINF:-1 tvg-id="Mia 104.1" tvg-name="Radio Mia 104.1" tvg-logo="https://1.bp.blogspot.com/-MD0AMXAJ2l4/XWRAdZaXC5I/AAAAAAAAHZA/Eqkpy2maayQds1V-UAupd0_OVa3Bi9ZpwCLcBGAs/s1600/mia-fm-104-1.png" group-title="Radios Argentina",Radio Mia 104.1
+https://26683.live.streamtheworld.com/FM1041_56AAC.aac
+#EXTINF:-1 tvg-id="RADIO MITRE.ar" tvg-name="Radio Mitre 790 (AM)" tvg-logo="https://teatrocolon.org.ar/wp-content/uploads/2023/09/mitre.png" group-title="Radios Argentina",Radio Mitre 790 (AM)
+https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56.mp3
+#EXTINF:-1 tvg-id="Nacional Rock 93.7" tvg-name="Radio Nacional Rock 93.7" tvg-logo="https://www.radionacional.com.ar/reproductor/images/Logo_Rock.png" group-title="Radios Argentina",Radio Nacional Rock 93.7
+https://sa.mp3.icecast.magma.edge-access.net/sc_rad39
+#EXTINF:-1 tvg-id="Pop Radio 101.5" tvg-name="Radio Pop 101.5" tvg-logo="https://www.isec.edu.ar/img/egresados/logos/fm-pop-1015.png" group-title="Radios Argentina",Radio Pop 101.5
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cHM6Ly9wb3ByYWRpby5zdHdlYi50di9wb3ByYWRpby9saXZlL3BsYXlsaXN0Lm0zdTg&ua=aVBob25l
+#EXTINF:-1 tvg-id="Rivadavia 630" tvg-name="Radio Rivadavia AM 630" tvg-logo="https://ecohouse.org.ar/wp-content/uploads/2016/04/varios.png" group-title="Radios Argentina",Radio Rivadavia AM 630
+https://playerservices.streamtheworld.com/api/livestream-redirect/RIVADAVIAAAC.aac
+#EXTINF:-1 tvg-id="Rock & Pop 95.9" tvg-name="Radio Rock & Pop 95.9" tvg-logo="https://fmrockandpop.com/images/ryp/R&P_Logo_web_207x112px.png" group-title="Radios Argentina",Radio Rock & Pop 95.9
+https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac
+#EXTINF:-1 tvg-id="Sónica 102.3" tvg-name="Radio Sónica 102.3 (Paso de los Libres)" tvg-logo="https://radiosonicafm.com.ar/icons/icon@512.png?v1" group-title="Radios Argentina",Radio Sónica 102.3 (Paso de los Libres)
+https://01.solumedia.com.ar:8796/stream
+#EXTINF:-1 tvg-id="Vale 97.5" tvg-name="Radio Vale 97.5" tvg-logo="https://cdn.storage.foromedios.com/gallery/category_2/large.gallery_5617_2_29003.png.b66f81ad3042274ed27a569b3a963f47.png" group-title="Radios Argentina",Radio Vale 97.5
+https://marianflix.onrender.com/api/live-proxy/m3u8?u=aHR0cDovL3ZhbGUuc3R3ZWIudHY6MTkzNS92YWxlL2xpdmUvcGxheWxpc3QubTN1OA&ua=aVBob25l

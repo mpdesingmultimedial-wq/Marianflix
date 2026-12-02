@@ -2054,8 +2054,7 @@
         return list.filter(c => /argentina/i.test(String(c.category || "")) || /\b(telefe|el trece|eltrece|tn|c5n|a24|cronica|crónica|américa tv|america tv|canal 9|tv pública|tyc|net tv|canal 26)\b/i.test(String(c.name || c.title || "")));
       }
       if (cid === "__SUDAMERICA__") {
-        const saCats = new Set(["argentina", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
-        return list.filter(c => saCats.has(String(c.category || "").toLowerCase()));
+        return list.filter(c => /argentina/i.test(String(c.category || "")));
       }
       if (cid.startsWith("__LOCAL_CAT__:")) {
         const target = cid.slice("__LOCAL_CAT__:".length).toLowerCase();
@@ -2818,13 +2817,29 @@
       const activeSub = (state.selectedLiveSubCat && (state.selectedLiveSubCat === "Todas" || subCounts[state.selectedLiveSubCat] > 0))
         ? state.selectedLiveSubCat
         : "Todas";
+      const qWords = q ? q.split(/\s+/).filter(Boolean) : [];
+      const scoreLiveChannel = (c) => {
+        if (!q) return 4;
+        const name = String(c.name || "").toLowerCase().trim();
+        const num = String(c.index || c.number || "");
+        if (name === q || num === q) return 0;
+        if (name.startsWith(q)) return 1;
+        if (name.includes(q) || num.includes(q)) return 2;
+        if (qWords.length > 1 && qWords.every(w => name.includes(w))) return 3;
+        return 4;
+      };
       const chs = safeBase.filter(c => {
         if (activeSub !== "Todas" && classifyWebSubCategory(c) !== activeSub) return false;
         if (!q) return true;
-        return String(c.name || "").toLowerCase().includes(q) ||
+        const name = String(c.name || "").toLowerCase();
+        return name.includes(q) ||
           String(c.index || c.number || "").includes(q) ||
-          classifyWebSubCategory(c).toLowerCase().includes(q);
+          classifyWebSubCategory(c).toLowerCase().includes(q) ||
+          (qWords.length > 1 && qWords.every(w => name.includes(w)));
       });
+      if (q && chs.length > 1) {
+        chs.sort((a, b) => scoreLiveChannel(a) - scoreLiveChannel(b));
+      }
 
       const now = new Date();
       const pad2 = n => (n < 10 ? "0" + n : "" + n);
@@ -4522,6 +4537,7 @@
         updateQualityButtonLabels();
 
         const isDirectMp4 = /\.(mp4|webm|mkv)(\?|$)/i.test(rawLiveUrl);
+        const isDirectAudio = !/\.m3u8/i.test(rawLiveUrl) && /\.(mp3|aac|ogg)(\?|$)|livestream-redirect|\/stream(\?|$)|\/listen(\?|$)|icecast|sc_rad/i.test(rawLiveUrl);
         const isRawTs = /\.ts(\?|$)/i.test(rawLiveUrl) && !/\.m3u8/i.test(rawLiveUrl);
         const RETRY_DELAYS = [1500, 2500, 4000, 6000, 8000, 10000];
         let lastMediaRecoverAt = 0;
@@ -4569,8 +4585,11 @@
             }, 8000);
           };
 
-          if (isDirectMp4) {
-            video.src = playUrl;
+          if (isDirectMp4 || isDirectAudio) {
+            const directPlayUrl = (isDirectAudio && useProxy && !isPortalResolved && canUseServerProxy())
+              ? `${API_BASE || ""}/api/live-proxy/seg?u=${encodeURIComponent(toBase64Url(rawLiveUrl))}`
+              : playUrl;
+            video.src = directPlayUrl;
             video.onplaying = armStableReset;
             video.onerror = () => {
               if (!useProxy && canUseServerProxy()) {

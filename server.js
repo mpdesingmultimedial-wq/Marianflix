@@ -43,6 +43,79 @@ function b64uDecode(str) {
   }
 }
 
+function isPublicIpv4(ip) {
+  const s = String(ip || "").trim();
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+  if (!m) return false;
+  const a = parseInt(m[1], 10);
+  const b = parseInt(m[2], 10);
+  const c = parseInt(m[3], 10);
+  const d = parseInt(m[4], 10);
+  if (a > 255 || b > 255 || c > 255 || d > 255) return false;
+  if (a === 0 || a === 10 || a === 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 192 && b === 168) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a >= 224) return false;
+  return true;
+}
+
+function isDnsError(err) {
+  if (!err) return false;
+  const code = String(err.code || "").toUpperCase();
+  if (code === "ENOTFOUND" || code === "EAI_AGAIN" || code === "EAI_NODATA") return true;
+  return /ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(String(err.message || ""));
+}
+
+const DOH_RESCUE_TTL_MS = 10 * 60 * 1000;
+const dohRescuedHosts = new Map();
+const proxyStats = {
+  startedAt: Date.now(),
+  manifestsServed: 0,
+  segmentsServed: 0,
+  mirrorRequests: 0,
+  mirrorFailovers: 0,
+  dnsFallbackHits: 0,
+  upstreamErrors: 0
+};
+
+function getCachedDohIp(host) {
+  const key = String(host || "").toLowerCase();
+  if (!key) return "";
+  const entry = dohRescuedHosts.get(key);
+  if (!entry) return "";
+  if (Date.now() - entry.at > DOH_RESCUE_TTL_MS || !isPublicIpv4(entry.ip)) {
+    dohRescuedHosts.delete(key);
+    return "";
+  }
+  return entry.ip;
+}
+
+function resolvePublicViaDoh(host, cb) {
+  const key = String(host || "").toLowerCase();
+  if (!key) return cb(new Error("Empty host"));
+  dnsx.resolve(
+    key,
+    (dErr, dRes) => {
+      if (dErr || !dRes || !Array.isArray(dRes.ips)) {
+        return cb(dErr || new Error("DoH resolve failed"));
+      }
+      const validIps = dRes.ips.filter(isPublicIpv4);
+      if (!validIps.length) return cb(new Error("No public IPv4 from DoH"));
+      const ip = dnsx.dial(key, validIps);
+      if (!isPublicIpv4(ip)) return cb(new Error("Disallowed DoH IP"));
+      if (dohRescuedHosts.size >= 200) {
+        const oldest = dohRescuedHosts.keys().next().value;
+        dohRescuedHosts.delete(oldest);
+      }
+      dohRescuedHosts.set(key, { ip, at: Date.now() });
+      cb(null, ip);
+    },
+    { dohOnly: true, preferDoh: true }
+  );
+}
+
 function isAllowedUpstreamUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return false;
   if (!/^https?:\/\//i.test(rawUrl.trim())) return false;
@@ -217,10 +290,18 @@ function sendJson(res, status, payload) {
   res.end(body);
 }
 
+function getRequestOrigin(req) {
+  const proto = (req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || "http";
+  const reqHost = req.headers.host || ("localhost:" + PORT);
+  return `${proto}://${reqHost}`;
+}
+
 function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTransform, opts) {
   const cfg = opts || {};
   const redirectDepth = cfg.redirectDepth || 0;
   const useDnsx = cfg.useDnsx !== undefined ? !!cfg.useDnsx : true;
+  const retriesLeft = cfg.retriesLeft !== undefined ? cfg.retriesLeft : 1;
+  let dnsSource = (cfg.forceDoh || cfg.resolvedDohIp) ? "doh" : (useDnsx ? "dnsx" : "system");
   if (redirectDepth > 6) {
     if (!clientRes.headersSent) {
       clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
@@ -250,6 +331,8 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
   }
 
   const doRequest = (resolvedIp) => {
+    let clientAborted = false;
+    if (clientReq && clientReq.destroyed) return;
     const reqHeaders = Object.assign(
       {
         "User-Agent": DEFAULT_LIVE_UA,
@@ -275,6 +358,24 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
       headers: reqHeaders
     };
 
+    let retried = false;
+    const scheduleTransientRetry = (errMsg) => {
+      if (retried || clientAborted || clientRes.headersSent || retriesLeft <= 0) return false;
+      retried = true;
+      setTimeout(() => {
+        if (!clientAborted && !clientRes.headersSent) {
+          proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTransform, {
+            redirectDepth,
+            useDnsx,
+            retriesLeft: retriesLeft - 1,
+            forceDoh: cfg.forceDoh,
+            resolvedDohIp: cfg.resolvedDohIp
+          });
+        }
+      }, 250);
+      return true;
+    };
+
     const upReq = (isHttps ? https : http).request(options, (upRes) => {
       if (
         upRes.statusCode >= 300 &&
@@ -295,22 +396,31 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
         upRes.resume();
         return proxyRequest(nextUrl, customHeaders, clientReq, clientRes, onBodyTransform, {
           redirectDepth: redirectDepth + 1,
-          useDnsx
+          useDnsx,
+          retriesLeft
         });
+      }
+
+      if ((upRes.statusCode === 502 || upRes.statusCode === 503 || upRes.statusCode === 504) && retriesLeft > 0 && !clientRes.headersSent) {
+        upRes.resume();
+        if (scheduleTransientRetry("HTTP " + upRes.statusCode)) return;
       }
 
       if (onBodyTransform) {
         const chunks = [];
         upRes.on("data", (c) => chunks.push(c));
         upRes.on("error", (err) => {
+          if (scheduleTransientRetry(err.message)) return;
           if (!clientRes.headersSent) {
+            proxyStats.upstreamErrors += 1;
             clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
             clientRes.end("Upstream read error: " + err.message);
           }
         });
         upRes.on("end", () => {
+          if (retried) return;
           const rawBuf = Buffer.concat(chunks);
-          onBodyTransform(upRes.statusCode || 200, upRes.headers, rawBuf.toString("utf8"), targetUrl, rawBuf);
+          onBodyTransform(upRes.statusCode || 200, upRes.headers, rawBuf.toString("utf8"), targetUrl, rawBuf, dnsSource);
         });
         return;
       }
@@ -319,7 +429,8 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
         "Content-Type": upRes.headers["content-type"] || "video/mp2t",
         "Accept-Ranges": upRes.headers["accept-ranges"] || "bytes",
         "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "no-store"
+        "Cache-Control": "no-store",
+        "X-Marianflix-DNS": dnsSource
       };
       if (upRes.headers["content-length"]) outHeaders["Content-Length"] = upRes.headers["content-length"];
       if (upRes.headers["content-range"]) outHeaders["Content-Range"] = upRes.headers["content-range"];
@@ -331,6 +442,7 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
       });
       if (clientReq) {
         clientReq.on("close", () => {
+          clientAborted = true;
           try { upRes.destroy(); } catch (_) {}
           try { upReq.destroy(); } catch (_) {}
         });
@@ -341,7 +453,29 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
       try { upReq.destroy(new Error("Upstream timeout")); } catch (_) {}
     });
     upReq.on("error", (err) => {
+      if (!useDnsx && !cfg.forceDoh && isDnsError(err) && !clientAborted && !clientRes.headersSent && !retried) {
+        retried = true;
+        resolvePublicViaDoh(host, (dErr, ip) => {
+          if (clientAborted || clientRes.headersSent) return;
+          if (!dErr && ip) {
+            proxyStats.dnsFallbackHits += 1;
+            return proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTransform, {
+              redirectDepth,
+              useDnsx: false,
+              retriesLeft,
+              forceDoh: true,
+              resolvedDohIp: ip
+            });
+          }
+          proxyStats.upstreamErrors += 1;
+          clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+          clientRes.end("Upstream DNS error: " + err.message);
+        });
+        return;
+      }
+      if (scheduleTransientRetry(err.message)) return;
       if (!clientRes.headersSent) {
+        proxyStats.upstreamErrors += 1;
         clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
         clientRes.end("Upstream error: " + err.message);
       }
@@ -352,10 +486,20 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
   if (useDnsx) {
     dnsx.resolve(host, (dErr, dRes) => {
       const ip = (!dErr && dRes && dRes.ips && dRes.ips[0]) || host;
+      if (dErr === null && dRes && dRes.source) dnsSource = dRes.source;
       doRequest(ip);
     });
+  } else if (cfg.resolvedDohIp && isPublicIpv4(cfg.resolvedDohIp)) {
+    dnsSource = "doh";
+    doRequest(cfg.resolvedDohIp);
   } else {
-    doRequest(host);
+    const cachedDoh = getCachedDohIp(host);
+    if (cachedDoh) {
+      dnsSource = "doh";
+      doRequest(cachedDoh);
+    } else {
+      doRequest(host);
+    }
   }
 }
 
@@ -544,10 +688,118 @@ function getLocalTvPlusChannels() {
 }
 getLocalTvPlusChannels();
 
+const CHANNEL_MIRRORS_FILE = path.join(__dirname, "channel_mirrors.json");
+const MIRROR_STICKY_MS = 5 * 60 * 1000;
+const MIRROR_QUARANTINE_MS = 3 * 60 * 1000;
+let cachedChannelMirrors = {};
+let channelMirrorsMtimeMs = 0;
+let channelMirrorsLastCheck = 0;
+const mirrorHealth = new Map();
+
+function getChannelMirrors() {
+  const now = Date.now();
+  if (channelMirrorsLastCheck && (now - channelMirrorsLastCheck) < 30000) {
+    return cachedChannelMirrors;
+  }
+  channelMirrorsLastCheck = now;
+  try {
+    const st = fs.statSync(CHANNEL_MIRRORS_FILE);
+    if (st.mtimeMs === channelMirrorsMtimeMs) return cachedChannelMirrors;
+    const raw = JSON.parse(fs.readFileSync(CHANNEL_MIRRORS_FILE, "utf8"));
+    if (raw && typeof raw === "object") {
+      cachedChannelMirrors = raw;
+      channelMirrorsMtimeMs = st.mtimeMs;
+    }
+  } catch (_) {}
+  return cachedChannelMirrors;
+}
+getChannelMirrors();
+
+function fetchManifestOnce(targetUrl, customHeaders, timeoutMs = 7000, redirectsLeft = 5, opts = {}) {
+  return new Promise((resolve, reject) => {
+    let parsed;
+    try { parsed = new URL(targetUrl); } catch (e) { return reject(e); }
+    const isHttps = parsed.protocol === "https:";
+    const mod = isHttps ? https : http;
+    const t0 = opts.startedAt || Date.now();
+    const cachedIp = (!opts.resolvedDohIp && !opts.forceDoh) ? getCachedDohIp(parsed.hostname) : "";
+    const connectHost = (opts.resolvedDohIp && isPublicIpv4(opts.resolvedDohIp))
+      ? opts.resolvedDohIp
+      : (cachedIp || parsed.hostname);
+    const dnsSource = (connectHost !== parsed.hostname) ? "doh" : "system";
+    const reqHeaders = Object.assign(
+      { "User-Agent": DEFAULT_LIVE_UA, Accept: "*/*", "Accept-Encoding": "identity" },
+      customHeaders || {},
+      { Host: parsed.host }
+    );
+    let settled = false;
+    const finishResolve = (val) => { if (!settled) { settled = true; resolve(val); } };
+    const finishReject = (err) => { if (!settled) { settled = true; reject(err); } };
+    const req = mod.request(
+      {
+        hostname: connectHost,
+        port: parsed.port || (isHttps ? 443 : 80),
+        path: parsed.pathname + parsed.search,
+        method: "GET",
+        agent: isHttps ? httpsKeepAliveAgent : httpKeepAliveAgent,
+        servername: parsed.hostname,
+        rejectUnauthorized: false,
+        headers: reqHeaders
+      },
+      (upRes) => {
+        if (upRes.statusCode >= 300 && upRes.statusCode < 400 && upRes.headers.location && redirectsLeft > 0) {
+          let nextUrl;
+          try { nextUrl = new URL(upRes.headers.location, targetUrl).href; } catch (_) { upRes.resume(); return finishReject(new Error("Bad redirect")); }
+          upRes.resume();
+          return fetchManifestOnce(nextUrl, customHeaders, timeoutMs, redirectsLeft - 1, { startedAt: t0 }).then(finishResolve, finishReject);
+        }
+        const chunks = [];
+        let total = 0;
+        upRes.on("data", (c) => {
+          chunks.push(c);
+          total += c.length;
+          if (total > 2 * 1024 * 1024) { try { req.destroy(); } catch (_) {} }
+        });
+        upRes.on("error", finishReject);
+        upRes.on("end", () => {
+          finishResolve({
+            status: upRes.statusCode || 0,
+            headers: upRes.headers || {},
+            finalUrl: targetUrl,
+            body: Buffer.concat(chunks).toString("utf8"),
+            ms: Date.now() - t0,
+            dnsSource
+          });
+        });
+      }
+    );
+    req.setTimeout(timeoutMs, () => { try { req.destroy(new Error("Mirror timeout")); } catch (_) {} });
+    req.on("error", (err) => {
+      if (!opts.forceDoh && isDnsError(err) && !settled) {
+        settled = true;
+        return resolvePublicViaDoh(parsed.hostname, (dErr, ip) => {
+          if (!dErr && ip) {
+            proxyStats.dnsFallbackHits += 1;
+            return fetchManifestOnce(targetUrl, customHeaders, timeoutMs, redirectsLeft, {
+              forceDoh: true,
+              resolvedDohIp: ip,
+              startedAt: t0
+            }).then(resolve, reject);
+          }
+          reject(err);
+        });
+      }
+      finishReject(err);
+    });
+    req.end();
+  });
+}
+
 const server = http.createServer((req, res) => {
   const parsed = url.parse(req.url, true);
   const pathname = parsed.pathname || "/";
   const livePool = getLocalTvPlusChannels();
+  const reqOrigin = getRequestOrigin(req);
 
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
@@ -563,19 +815,20 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, {
       ok: true,
       channels: livePool.length,
+      mirrorGroups: Object.keys(getChannelMirrors()).length,
       uptimeSec: Math.floor(process.uptime())
     });
   }
 
-  // Diagnostic M3U summary (channels, unique groups, repeated tvg-id check, EPG header)
+  // Diagnostic M3U summary (channels, unique groups, repeated tvg-id check, EPG header, mirror groups)
   if (pathname === "/api/m3u-status") {
     const m3uNames = [
       "argentina.m3u",
       "argentina_estable.m3u",
-      "sudamerica.m3u",
-      "sudamerica_estable.m3u",
       "playlist.m3u",
-      "playlist_estable.m3u"
+      "playlist_estable.m3u",
+      "radios.m3u",
+      "vod.m3u"
     ];
     const files = {};
     for (const fname of m3uNames) {
@@ -604,7 +857,60 @@ const server = http.createServer((req, res) => {
         hasEpgHeader: /x-tvg-url="/i.test(firstLine)
       };
     }
-    return sendJson(res, 200, { ok: true, files, uptimeSec: Math.floor(process.uptime()) });
+    return sendJson(res, 200, {
+      ok: true,
+      mirrorGroups: Object.keys(getChannelMirrors()).length,
+      dnsFallbackHits: proxyStats.dnsFallbackHits,
+      mirrorFailovers: proxyStats.mirrorFailovers,
+      files,
+      uptimeSec: Math.floor(process.uptime())
+    });
+  }
+
+  // Diagnostic telemetry: DNS DoH rescue status, proxy stats, and mirror health/quarantine summary
+  if (pathname === "/api/diagnostics") {
+    const now = Date.now();
+    const dohHosts = [];
+    for (const [host, entry] of dohRescuedHosts.entries()) {
+      dohHosts.push({
+        host,
+        ip: entry.ip,
+        ageSec: Math.round((now - entry.at) / 1000)
+      });
+    }
+    const mirrors = [];
+    for (const [key, state] of mirrorHealth.entries()) {
+      const mList = state && state.mirrors ? Object.entries(state.mirrors) : [];
+      const quarantined = mList.filter(([, m]) => m && m.failUntil > now).length;
+      mirrors.push({
+        key,
+        activeMirror: (state.activeIdx || 0) + 1,
+        lastMs: state.lastMs || 0,
+        quarantined,
+        updatedAgeSec: Math.round((now - (state.updatedAt || now)) / 1000),
+        servers: mList.map(([idx, m]) => ({
+          server: Number(idx) + 1,
+          okCount: m.okCount || 0,
+          failCount: m.failCount || 0,
+          lastMs: m.lastMs || 0,
+          quarantinedSec: m.failUntil > now ? Math.ceil((m.failUntil - now) / 1000) : 0,
+          lastErr: m.lastErr || ""
+        }))
+      });
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      uptimeSec: Math.floor(process.uptime()),
+      channels: livePool.length,
+      mirrorGroups: Object.keys(getChannelMirrors()).length,
+      proxyStats: Object.assign({}, proxyStats),
+      dns: {
+        mode: dnsx.mode(),
+        providers: Array.isArray(dnsx.providers) ? dnsx.providers.length : 0,
+        dohRescuedHosts: dohHosts
+      },
+      mirrors
+    });
   }
 
   // API: Shelve Pagination (v3/getShelveData with real releaseTime!)
@@ -666,13 +972,34 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  // API: Search (Portal v3/searchByName + custom M3U VOD normalized merge)
+  // API: Search (Portal v3/searchByName + custom M3U VOD normalized merge + 4-tier relevance ranking)
   if (pathname === "/api/search") {
     const q = String(parsed.query.q || "").trim();
     const page = parseInt(parsed.query.page, 10) || 1;
     const normTxt = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
     const qLow = q.toLowerCase();
     const qNorm = normTxt(q);
+    const qWords = qLow.split(/\s+/).filter(Boolean);
+    const scoreSearchTitle = (title) => {
+      if (!qLow) return 4;
+      const tLow = String(title || "").toLowerCase().trim();
+      const tNorm = normTxt(title);
+      if (tLow === qLow || (qNorm && tNorm === qNorm)) return 0;
+      if (tLow.startsWith(qLow) || (qNorm && tNorm.startsWith(qNorm))) return 1;
+      if (tLow.includes(qLow) || (qNorm && tNorm.includes(qNorm))) return 2;
+      if (qWords.length > 1 && qWords.every(w => tLow.includes(w))) return 3;
+      return 4;
+    };
+    const sortRanked = (list) => {
+      return list.sort((a, b) => {
+        const sa = scoreSearchTitle(a && a.title);
+        const sb = scoreSearchTitle(b && b.title);
+        if (sa !== sb) return sa - sb;
+        const da = String((a && (a.releaseDate || a.year)) || "");
+        const db = String((b && (b.releaseDate || b.year)) || "");
+        return db.localeCompare(da);
+      });
+    };
     const customHits = (q && Array.isArray(customVodState.items))
       ? customVodState.items.filter(it => {
           const tLow = String(it.title || "").toLowerCase();
@@ -682,7 +1009,7 @@ const server = http.createServer((req, res) => {
       : [];
     return magis.search(q, page, (err, data) => {
       if (err) {
-        if (customHits.length) return sendJson(res, 200, { items: customHits, total: customHits.length, cached: false });
+        if (customHits.length) return sendJson(res, 200, { items: sortRanked(customHits.slice()), total: customHits.length, cached: false });
         return sendJson(res, 500, { error: err.message });
       }
       const items = Array.isArray(data && data.items) ? data.items.slice() : [];
@@ -693,6 +1020,7 @@ const server = http.createServer((req, res) => {
           items.push(it);
         }
       });
+      sortRanked(items);
       sendJson(res, 200, { items, total: items.length, cached: !!(data && data.cached) });
     });
   }
@@ -712,19 +1040,9 @@ const server = http.createServer((req, res) => {
     const baseMerged = [
       { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
       { id: "__ARGENTINA__", name: "Argentina" },
-      { id: "__SUDAMERICA__", name: "Sudamérica" },
-      { id: "__LOCAL_CAT__:LG Channels AR", name: "LG Channels Argentina (HD)" },
-      { id: "__LOCAL_CAT__:LG Channels LATAM", name: "LG Channels LATAM (HD)" },
-      { id: "__LOCAL_CAT__:Uruguay", name: "Uruguay" },
-      { id: "__LOCAL_CAT__:Chile", name: "Chile" },
-      { id: "__LOCAL_CAT__:Colombia", name: "Colombia" },
-      { id: "__LOCAL_CAT__:Perú", name: "Perú" },
-      { id: "__LOCAL_CAT__:Paraguay", name: "Paraguay" },
-      { id: "__LOCAL_CAT__:Bolivia", name: "Bolivia" },
-      { id: "__LOCAL_CAT__:Ecuador", name: "Ecuador" },
-      { id: "__LOCAL_CAT__:Venezuela", name: "Venezuela" },
-      { id: "__LOCAL_CAT__:Deportes", name: "Deportes" },
+      { id: "__LOCAL_CAT__:Radios Argentina", name: "Radios Argentina (FM/AM)" },
       { id: "__LOCAL_CAT__:Cine y Series", name: "Cine y Series" },
+      { id: "__LOCAL_CAT__:Deportes", name: "Deportes" },
       { id: "__LOCAL_CAT__:Noticias", name: "Noticias" },
       { id: "__LOCAL_CAT__:Infantil", name: "Infantil" },
       { id: "__LOCAL_CAT__:Entretenimiento", name: "Entretenimiento" },
@@ -733,13 +1051,15 @@ const server = http.createServer((req, res) => {
       { id: "__LOCAL_CAT__:TV Abierta", name: "TV Abierta" },
       { id: "__MARIANTV__", name: "MarianTV+ (Directo)" }
     ];
+    const blockedPortalCats = /^(venezuela|colombia|ecuador|chile|m[eé]xico|per[uú]|bolivia|uruguay|paraguay|panam[aá]|puerto rico|espa[nñ]a|costa rica|estados unidos|centroam[eé]rica|honduras|el salvador|rep[uú]blica dominicana|brasil|brazil|guatemala|nicaragua|cuba|canada|canad[aá]|pluto\s*tv|plex\s*tv|samsung\s*tv\s*plus)$/i;
     const finish = (cats) => {
       if (sent) return;
       sent = true;
       const merged = [...baseMerged];
       const seenNames = new Set(merged.map(m => m.name.toLowerCase()));
       (cats || []).forEach(c => {
-        const cname = c.name === "ChannelList" ? "Portal Todos" : String(c.name || "");
+        const cname = c.name === "ChannelList" ? "Portal Todos" : String(c.name || "").trim();
+        if (!cname || blockedPortalCats.test(cname)) return;
         if (String(c.id) !== "76182" && !merged.some(m => String(m.id) === String(c.id))) {
           const label = seenNames.has(cname.toLowerCase()) ? `${cname} (Portal)` : cname;
           seenNames.add(label.toLowerCase());
@@ -820,9 +1140,9 @@ const server = http.createServer((req, res) => {
     };
 
     const staticFileName = isStableFile
-      ? (onlyArg ? "argentina_estable.m3u" : (onlySa ? "sudamerica_estable.m3u" : "playlist_estable.m3u"))
-      : (onlyArg ? "argentina.m3u" : (onlySa ? "sudamerica.m3u" : "playlist.m3u"));
-    const outFileName = onlyArg ? "marianflix_argentina.m3u" : (onlySa ? "marianflix_sudamerica.m3u" : "marianflix_tv.m3u");
+      ? ((onlyArg || onlySa) ? "argentina_estable.m3u" : "playlist_estable.m3u")
+      : ((onlyArg || onlySa) ? "argentina.m3u" : "playlist.m3u");
+    const outFileName = (onlyArg || onlySa) ? "marianflix_argentina.m3u" : "marianflix_tv.m3u";
     const staticFile = path.join(__dirname, staticFileName);
     if (fs.existsSync(staticFile)) {
       const rawVerified = fs.readFileSync(staticFile, "utf8");
@@ -905,9 +1225,11 @@ const server = http.createServer((req, res) => {
       return sendJson(res, 200, { channels: localArg });
     }
     if (rawCol === "__SUDAMERICA__") {
-      const saSet = new Set(["argentina", "lg channels ar", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
       return sendJson(res, 200, {
-        channels: livePool.filter(c => saSet.has(String(c.category || "").toLowerCase()))
+        channels: livePool.filter(c => {
+          const lc = String(c.category || "").toLowerCase();
+          return lc === "argentina" || lc === "radios argentina";
+        })
       });
     }
     if (rawCol.startsWith("__LOCAL_CAT__:")) {
@@ -1190,6 +1512,142 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  // API: Dedicated Argentine Official FM/AM Radios M3U Playlist
+  if (pathname === "/radios.m3u" || pathname === "/api/radios.m3u") {
+    const radiosFile = path.join(__dirname, "radios.m3u");
+    const body = fs.existsSync(radiosFile) ? fs.readFileSync(radiosFile, "utf8") : "#EXTM3U\n";
+    res.writeHead(200, {
+      "Content-Type": "audio/x-mpegurl; charset=utf-8",
+      "Content-Disposition": 'inline; filename="marianflix_radios_ar.m3u"',
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "public, max-age=300"
+    });
+    return res.end(body);
+  }
+
+  // API: Dedicated Movies & Series VOD M3U Playlist (Public-Domain Archive.org + Custom VOD M3U)
+  if (pathname === "/vod.m3u" || pathname === "/api/vod.m3u") {
+    const vodFile = path.join(__dirname, "vod.m3u");
+    let body = fs.existsSync(vodFile) ? fs.readFileSync(vodFile, "utf8") : "#EXTM3U\n";
+    if (Array.isArray(customVodState.items) && customVodState.items.length) {
+      const extraLines = [];
+      for (const it of customVodState.items) {
+        if (!it || !it.streamUrl) continue;
+        const t = String(it.title || "Video").replace(/["\r\n,]/g, " ").trim();
+        const logo = String(it.poster || "").replace(/["\r\n]/g, " ").trim();
+        const grp = it.kind === "series" ? "Series - Lista Propia" : "Películas - Lista Propia";
+        extraLines.push(`#EXTINF:-1 tvg-id="${String(it.id || t)}" tvg-name="${t}" tvg-logo="${logo}" group-title="${grp}",${t}`);
+        extraLines.push(it.streamUrl);
+      }
+      if (extraLines.length) body = body.trimEnd() + "\n" + extraLines.join("\n") + "\n";
+    }
+    res.writeHead(200, {
+      "Content-Type": "audio/x-mpegurl; charset=utf-8",
+      "Content-Disposition": 'inline; filename="marianflix_vod.m3u"',
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "public, max-age=300"
+    });
+    return res.end(body);
+  }
+
+  // API: Multi-Mirror Auto-Failover Live Channel Endpoint (emits absolute URLs for Apex/Roku + per-mirror quarantine)
+  if (pathname.startsWith("/api/ch/") && pathname.endsWith("/index.m3u8")) {
+    const key = decodeURIComponent(pathname.slice("/api/ch/".length, -"/index.m3u8".length)).trim();
+    const mirrorsMap = getChannelMirrors();
+    const entry = mirrorsMap[key];
+    if (!entry || !Array.isArray(entry.mirrors) || !entry.mirrors.length) {
+      res.writeHead(404, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      return res.end("Unknown channel mirror key");
+    }
+    proxyStats.mirrorRequests += 1;
+    const now = Date.now();
+    let chHealth = mirrorHealth.get(key);
+    if (!chHealth) {
+      chHealth = { activeIdx: 0, updatedAt: 0, lastMs: 0, mirrors: {} };
+      mirrorHealth.set(key, chHealth);
+    }
+    const getMirrorStat = (idx) => {
+      if (!chHealth.mirrors[idx]) {
+        chHealth.mirrors[idx] = { failUntil: 0, failCount: 0, okCount: 0, lastMs: 0, lastOkAt: 0, lastErr: "" };
+      }
+      return chHealth.mirrors[idx];
+    };
+
+    const healthyOrder = [];
+    const quarantinedOrder = [];
+    const stickyIdx = (chHealth.updatedAt && (now - chHealth.updatedAt) < MIRROR_STICKY_MS && chHealth.activeIdx < entry.mirrors.length)
+      ? chHealth.activeIdx
+      : -1;
+    if (stickyIdx >= 0 && getMirrorStat(stickyIdx).failUntil <= now) {
+      healthyOrder.push(stickyIdx);
+    }
+    for (let i = 0; i < entry.mirrors.length; i++) {
+      if (i === stickyIdx) continue;
+      const st = getMirrorStat(i);
+      if (st.failUntil > now) quarantinedOrder.push({ idx: i, failUntil: st.failUntil });
+      else healthyOrder.push(i);
+    }
+    quarantinedOrder.sort((a, b) => a.failUntil - b.failUntil);
+    const order = healthyOrder.concat(quarantinedOrder.map(x => x.idx));
+    const perAttemptTimeout = entry.mirrors.length > 1 ? 4500 : 7000;
+
+    return (async () => {
+      for (const idx of order) {
+        const m = entry.mirrors[idx];
+        const st = getMirrorStat(idx);
+        const hdrs = {};
+        if (m.ua) hdrs["User-Agent"] = m.ua;
+        if (m.ref) hdrs["Referer"] = m.ref;
+        try {
+          const r = await fetchManifestOnce(m.url, hdrs, perAttemptTimeout);
+          const trimmed = String(r.body || "").trimStart();
+          if (r.status >= 200 && r.status < 300 && trimmed.startsWith("#EXTM3U") && (trimmed.includes("#EXTINF") || trimmed.includes("#EXT-X-STREAM-INF"))) {
+            const failAtAttempt = idx !== order[0] || (stickyIdx >= 0 && idx !== stickyIdx);
+            if (failAtAttempt) proxyStats.mirrorFailovers += 1;
+            st.okCount += 1;
+            st.failUntil = 0;
+            st.lastMs = r.ms || 0;
+            st.lastOkAt = Date.now();
+            st.lastErr = "";
+            chHealth.activeIdx = idx;
+            chHealth.updatedAt = Date.now();
+            chHealth.lastMs = r.ms || 0;
+
+            const suffix =
+              (m.ua ? `&ua=${encodeURIComponent(b64uEncode(m.ua))}` : "") +
+              (m.ref ? `&ref=${encodeURIComponent(b64uEncode(m.ref))}` : "");
+            const rewritten = rewriteHlsManifest(
+              r.body,
+              r.finalUrl || m.url,
+              (abs) => `${reqOrigin}/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`,
+              (abs) => `${reqOrigin}/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`
+            );
+            proxyStats.manifestsServed += 1;
+            res.writeHead(200, {
+              "Content-Type": "application/vnd.apple.mpegurl",
+              "Access-Control-Allow-Origin": "*",
+              "Cache-Control": "no-store",
+              "X-Marianflix-Mirror": `${idx + 1}/${entry.mirrors.length}`,
+              "X-Marianflix-Latency": `${r.ms || 0}ms`,
+              "X-Marianflix-DNS": r.dnsSource || "system"
+            });
+            return res.end(rewritten);
+          }
+          st.failCount += 1;
+          st.failUntil = Date.now() + MIRROR_QUARANTINE_MS;
+          st.lastErr = `HTTP ${r.status || 0}`;
+        } catch (err) {
+          st.failCount += 1;
+          st.failUntil = Date.now() + MIRROR_QUARANTINE_MS;
+          st.lastErr = String((err && err.message) || "error").slice(0, 80);
+        }
+      }
+      proxyStats.upstreamErrors += 1;
+      res.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      res.end("All channel mirrors unavailable");
+    })();
+  }
+
   // API: Stateless Live HLS Proxy (fixes CORS, Mixed Content, custom User-Agent/Referer, non-standard ports & TLS certs)
   if (pathname === "/api/live-proxy/m3u8" || pathname === "/api/live-proxy/seg") {
     const rawU = b64uDecode(parsed.query.u || "");
@@ -1207,6 +1665,7 @@ const server = http.createServer((req, res) => {
       (ref ? `&ref=${encodeURIComponent(b64uEncode(ref))}` : "");
 
     if (pathname === "/api/live-proxy/seg") {
+      proxyStats.segmentsServed += 1;
       return proxyRequest(rawU, customHeaders, req, res, null, { useDnsx: false });
     }
 
@@ -1215,34 +1674,40 @@ const server = http.createServer((req, res) => {
       customHeaders,
       req,
       res,
-      (status, headers, rawManifest, finalUrl, rawBuf) => {
+      (status, headers, rawManifest, finalUrl, rawBuf, dnsSource) => {
         if (status >= 400) {
+          proxyStats.upstreamErrors += 1;
           res.writeHead(status === 404 ? 404 : 502, {
             "Content-Type": "text/plain",
             "Access-Control-Allow-Origin": "*",
-            "Cache-Control": "no-store"
+            "Cache-Control": "no-store",
+            "X-Marianflix-DNS": dnsSource || "system"
           });
           return res.end(`Upstream HTTP ${status}`);
         }
         const trimmed = String(rawManifest || "").trimStart();
         if (!trimmed.startsWith("#EXTM3U")) {
+          proxyStats.segmentsServed += 1;
           res.writeHead(200, {
             "Content-Type": (headers && headers["content-type"]) || "application/octet-stream",
             "Access-Control-Allow-Origin": "*",
-            "Cache-Control": "no-store"
+            "Cache-Control": "no-store",
+            "X-Marianflix-DNS": dnsSource || "system"
           });
           return res.end(rawBuf || rawManifest);
         }
         const rewritten = rewriteHlsManifest(
           rawManifest,
           finalUrl || rawU,
-          (abs) => `/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`,
-          (abs) => `/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`
+          (abs) => `${reqOrigin}/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`,
+          (abs) => `${reqOrigin}/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`
         );
+        proxyStats.manifestsServed += 1;
         res.writeHead(200, {
           "Content-Type": "application/vnd.apple.mpegurl",
           "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "no-store"
+          "Cache-Control": "no-store",
+          "X-Marianflix-DNS": dnsSource || "system"
         });
         res.end(rewritten);
       },
@@ -1279,8 +1744,8 @@ const server = http.createServer((req, res) => {
           const rewritten = rewriteHlsManifest(
             rawManifest,
             finalUrl || targetUrl,
-            (abs) => `/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}`,
-            (abs) => `/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}`
+            (abs) => `${reqOrigin}/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}`,
+            (abs) => `${reqOrigin}/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}`
           );
           res.writeHead(200, {
             "Content-Type": "application/vnd.apple.mpegurl",
@@ -1439,8 +1904,8 @@ const server = http.createServer((req, res) => {
         const rewritten = rewriteHlsManifest(
           rawManifest,
           finalUrl || targetUrl,
-          (abs) => `/api/hls/${token}/child_${Buffer.from(abs, "utf8").toString("base64url")}`,
-          (abs) => `/api/hls/${token}/seg_${Buffer.from(abs, "utf8").toString("base64url")}.ts`
+          (abs) => `${reqOrigin}/api/hls/${token}/child_${Buffer.from(abs, "utf8").toString("base64url")}`,
+          (abs) => `${reqOrigin}/api/hls/${token}/seg_${Buffer.from(abs, "utf8").toString("base64url")}.ts`
         );
 
         res.writeHead(200, {

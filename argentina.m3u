@@ -1,4 +1,4 @@
-#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_AR1.xml.gz"
+#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_AR1.xml.gz,https://open-epg.com/files/argentina.xml.gz"
 #EXTINF:-1 tvg-id="mf_235cad4dcc" tvg-name="El Trece HD (Argentina)" tvg-logo="https://i.imgur.com/ZK7AQFg.png" group-title="Argentina - Aire y Nacional" http-referrer="https://vodgc.net",El Trece HD (Argentina)
 #EXTVLCOPT:http-referrer=https://vodgc.net
 https://livetrx01.vodgc.net/eltrecetv/index.m3u8
@@ -42,6 +42,10 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
 https://617c5175c970b.streamlock.net:4444/chacodxdtv/livenew/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_c837b99db6" tvg-name="Telemax (Mexico) XEWH-TDT (1080p)" tvg-logo="https://i.imgur.com/klhTyDU.png" group-title="Argentina - Aire y Nacional",Telemax (Mexico) XEWH-TDT (1080p)
 https://s5.mexside.net:1936/telemax/telemax/playlist.m3u8
+#EXTINF:-1 tvg-id="EL TRECE.ar" tvg-name="El Trece HD (Argentina)" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/eltrece-ar.png?raw=true" group-title="Argentina - Aire y Nacional",El Trece HD (Argentina)
+https://live-01-02-eltrece.vodgc.net/eltrecetv/index.m3u8
+#EXTINF:-1 tvg-id="Net TV.ar" tvg-name="Net TV HD (Argentina)" tvg-logo="https://github.com/dvds1151/AR-TV/blob/22cc66e94bdbd51852f892b716eb60f54801f106/icons/02-Net.png?raw=true" group-title="Argentina - Aire y Nacional",Net TV HD (Argentina)
+https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream1/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_4cdc0cc06f" tvg-name="A24 (720p)" tvg-logo="" group-title="Argentina - Noticias" http-user-agent="Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36",A24 (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, como Gecko) Chrome/112.0.0.0 Mobile Safari/537.36
 https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
@@ -59,6 +63,12 @@ https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunk
 https://videostream.shockmedia.com.ar/hls/mercuriotv/mercuriotv.m3u8
 #EXTINF:-1 tvg-id="mf_4ad583c054" tvg-name="24/7 Canal de Noticias (360p)" tvg-logo="https://i.imgur.com/4hDCB1M.png" group-title="Argentina - Noticias",24/7 Canal de Noticias (360p)
 https://panel.host-live.com:19360/cn247tv/cn247tv.m3u8
+#EXTINF:-1 tvg-id="mov-CNNEsp.cl" tvg-name="CNN en Español 🌎" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/world-latin-america/cnn-en-espanol-lam.png?raw=true" group-title="Argentina - Noticias",CNN en Español 🌎
+https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist1080p.m3u8
+#EXTINF:-1 tvg-id="TN.ar" tvg-name="TN (Todo Noticias)" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/tn-todo-noticias-ar.png?raw=true" group-title="Argentina - Noticias" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36" http-referrer="https://tn.com.ar/envivo/24hs",TN (Todo Noticias)
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36
+#EXTVLCOPT:http-referrer=https://tn.com.ar/envivo/24hs
+https://live-01-01-tn.vodgc.net/TN_DAI_Beta/index.m3u8
 #EXTINF:-1 tvg-id="mf_1d93010e6f" tvg-name="TyC Sports" tvg-logo="" group-title="Argentina - Deportes" http-user-agent="Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.166 Safari/537.36",TyC Sports
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.166 Safari/537.36
 https://live-04-11-tyc-app-web.vodgc.net/tyc24/index.m3u8
@@ -142,8 +152,6 @@ http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/41.m3u8
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/37.m3u8
 #EXTINF:-1 tvg-id="mf_46a0663d1b" tvg-name="Discovery Home & Health Latin America South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Discovery_H%26H_Logo_2022.webp/960px-Discovery_H%26H_Logo_2022.webp.png" group-title="Argentina - Documentales",Discovery Home & Health Latin America South
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8
-#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-name="Unife TV" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="Argentina - Documentales",Unife TV
-https://5dcabf026b188.streamlock.net/StreamUnife/livestream/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_db068dbbb1" tvg-name="Radio America TV (720p)" tvg-logo="https://i.imgur.com/8DXWU8z.png" group-title="Argentina - Musica y Radio",Radio America TV (720p)
 https://v2.tustreaming.cl/americamovil/index.m3u8
 #EXTINF:-1 tvg-id="mf_d3c3beb0cf" tvg-name="Radio TV Neuquen (720p)" tvg-logo="https://i.imgur.com/HXBLozl.png" group-title="Argentina - Musica y Radio",Radio TV Neuquen (720p)
@@ -172,6 +180,32 @@ https://srv4.zcast.com.br/chamametv/chamametv/playlist.m3u8
 https://tuvideoonline.com.ar:3391/live/radioconexionlive.m3u8
 #EXTINF:-1 tvg-id="mf_a710e232df" tvg-name="Radiocanal (1080p)" tvg-logo="https://i.ibb.co/NNyDWsz/download-8.png" group-title="Argentina - Musica y Radio",Radiocanal (1080p)
 http://204.199.3.2/.m3u8
+#EXTINF:-1 tvg-id="CANAL DE LA MUSICA.ar" tvg-name="CM El Canal de la Música" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/cm-el-canal-de-la-musica-ar.png?raw=true" group-title="Argentina - Musica y Radio" http-referrer="https://vmf.edge-apps.net",CM El Canal de la Música
+#EXTVLCOPT:http-referrer=https://vmf.edge-apps.net
+https://prepublish.f.qaotic.net/b08/ngrp:CM_CanaldelaMusica-100044_all/CM_CanaldelaMusica-100044_720p.m3u8
+#EXTINF:-1 tvg-id="Musictop.ar" tvg-name="MusicTop" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/a2909ca32b47b29df8a65d0675e330b66313c7c9/logos/musica/CHmusictop.png?raw=true" group-title="Argentina - Musica y Radio",MusicTop
+http://stream-gtlc.telecentro.net.ar/hls/musictophls/main.m3u8
+#EXTINF:-1 tvg-id="Cosquín Rock Radio" tvg-name="Cosquín Rock Radio (Córdoba)" tvg-logo="https://comercial.cadena3.com/img/logo-cosquin-rock-radio.png" group-title="Argentina - Musica y Radio" http-user-agent="iPhone",Cosquín Rock Radio (Córdoba)
+#EXTVLCOPT:http-user-agent=iPhone
+https://smt-usr-edge01.sensa.com.ar/output/ET-01/cosquinrock/master.m3u8
+#EXTINF:-1 tvg-id="RADIO CADENA.ar" tvg-name="Radio Cadena 3 100.5 (Córdoba)" tvg-logo="https://cdn-1.webcatalog.io/catalog/cadena-3-argentina/cadena-3-argentina-icon.png?v=1720407871560" group-title="Argentina - Musica y Radio" http-user-agent="iPhone",Radio Cadena 3 100.5 (Córdoba)
+#EXTVLCOPT:http-user-agent=iPhone
+https://smt-usr-edge02.sensa.com.ar/output/ET-01/Cadena3/master.m3u8
+#EXTINF:-1 tvg-id="RADIO LATINA.ar" tvg-name="Radio Latina 101.1" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="Argentina - Musica y Radio" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",Radio Latina 101.1
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36
+https://stream-gtlc.telecentro.net.ar/hls/latinatvhls/0/playlist.m3u8?uid=aaefb8b7188f6d9d693b207f5cf9c240
+#EXTINF:-1 tvg-id="Vorterix.ar" tvg-name="Vorterix" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHvorterix.png?raw=true" group-title="Argentina - Musica y Radio" http-user-agent="iPhone",Vorterix
+#EXTVLCOPT:http-user-agent=iPhone
+https://prepublish.f.qaotic.net:443/a08/ngrp:vorterix_video1-20057_all/vorterix_video1-20057_720p.m3u8
+#EXTINF:-1 tvg-id="RADIO LATINA.ar_b2" tvg-name="Radio Latina 101.1" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="Argentina - Musica y Radio" http-user-agent="iPhone",Radio Latina 101.1
+#EXTVLCOPT:http-user-agent=iPhone
+https://stream-gtlc.telecentro.net.ar/hls/radiolatinahls/0/playlist.m3u8?uid=0a592f65e40101730b694007871b9083
+#EXTINF:-1 tvg-id="mf_caad40b15f" tvg-name="CamTV Las Leñas" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Las Leñas
+https://tv.streamcasthd.com:3895/live/laslenaslive.m3u8
+#EXTINF:-1 tvg-id="mf_e53983881d" tvg-name="CamTV Villa Gesell (Buenos Aires y Playa)" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Villa Gesell (Buenos Aires y Playa)
+http://cambsasyplaya.gesell.com.ar/playlist.m3u8
+#EXTINF:-1 tvg-id="mf_c462738426" tvg-name="CamTV Villa Gesell (MUELLE)" tvg-logo="https://www.pngmart.com/files/23/Live-PNG-File.png" group-title="Argentina - Musica y Radio",CamTV Villa Gesell (MUELLE)
+https://cammuelle.gesell.com.ar/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_66036fe63f" tvg-name="Alterna TV (720p)" tvg-logo="" group-title="Argentina - Regional",Alterna TV (720p)
 https://tv.alterna.ar/live.m3u8
 #EXTINF:-1 tvg-id="mf_bdbfdee248" tvg-name="Canal Provincial (360p)" tvg-logo="https://i.imgur.com/bXHHtcb.png" group-title="Argentina - Regional",Canal Provincial (360p)
@@ -385,3 +419,65 @@ http://www.coninfo.net:1935/tvcinco/live1/playlist.m3u8
 http://arcast.net:1935/mp/mp/playlist.m3u8
 #EXTINF:-1 tvg-id="mf_8c1247b6b1" tvg-name="Canal 3 Tacural" tvg-logo="https://i.imgur.com/RKvSa52.jpeg" group-title="Argentina - Regional",Canal 3 Tacural
 http://vivo.canal3tacural.com.ar:8081/hls/stream.m3u8
+#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-name="Unife TV" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="Argentina - Regional",Unife TV
+https://5dcabf026b188.streamlock.net/StreamUnife/livestream/playlist.m3u8
+#EXTINF:-1 tvg-id="RADIO ASPEN.ar" tvg-name="Radio Aspen 102.3" tvg-logo="https://play-lh.googleusercontent.com/NnOL-Z4t71cNG_ZDO97NIE_qX14srxwBEPF_9OS2XpU0NxSJhLCto9rL01ar24bif7LMxv9dzgm-o9b6b53K2mI=s0-br30" group-title="Radios Argentina" http-user-agent="iPhone",Radio Aspen 102.3
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN.mp3
+#EXTINF:-1 tvg-id="Blue 100.7" tvg-name="Radio Blue 100.7" tvg-logo="https://play-lh.googleusercontent.com/cdTmcCw1ehgO8w8-41GSHulXPY4mx5SFLjiB9JcGXdZXxFOt0pucF-dfGOunQ2X0jkg" group-title="Radios Argentina" http-user-agent="iPhone",Radio Blue 100.7
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/BLUE_FM_100_7AAC.aac
+#EXTINF:-1 tvg-id="RADIO CADENA.ar_b2" tvg-name="Radio Cadena 3 100.5 (Córdoba)" tvg-logo="https://cdn-1.webcatalog.io/catalog/cadena-3-argentina/cadena-3-argentina-icon.png?v=1720407871560" group-title="Radios Argentina" http-user-agent="iPhone",Radio Cadena 3 100.5 (Córdoba)
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO3.mp3
+#EXTINF:-1 tvg-id="Cadena Heat 91.9" tvg-name="Radio Cadena Heat 91.9 (Córdoba)" tvg-logo="https://www.cadenaheat.com/img/logo-cadena-heat-1.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Cadena Heat 91.9 (Córdoba)
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/CADENAHEAT_SC
+#EXTINF:-1 tvg-id="Disney 94.3" tvg-name="Radio Disney 94.3" tvg-logo="https://ar.radiodisney.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FLogoPlayer.217fc174.png&w=256&q=75" group-title="Radios Argentina" http-user-agent="iPhone",Radio Disney 94.3
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/DISNEY_ARG_BA_ADP.m3u8?dist=web-radiodisney
+#EXTINF:-1 tvg-id="DSports 103.1" tvg-name="Radio DSports 103.1" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiQoiOv2tOAVMJ3Z36mVFwYnZoyHsLR5ISKfb6lApmkn8P_Aj45KaDSo815IY-1vjjqgFr_xLQ8GdtnbVIYC2mX_JVT9sgqzbFX30wqqYiQIrT_t3vRxn2hqCOAuFkcvkzzUFEvW67Bl6b7jD5TCfJkDJqUKqRTqW8n06msTe5CiFQ9A5a7wliFam9G9VI/s1132/dsports.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio DSports 103.1
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/DSPORTSRADIOAAC_SC
+#EXTINF:-1 tvg-id="RADIO LA100.ar" tvg-name="Radio La 100 99.9" tvg-logo="https://cloudfront-arc.cienradios.com/la100/logo/logoog.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio La 100 99.9
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/FM999_56AAC.aac
+#EXTINF:-1 tvg-id="LNPlusMusica1049.ar" tvg-name="Radio LN+ música 104.9" tvg-logo="https://masmusica.lanacion.com.ar/assets/img/logo-masmusica.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio LN+ música 104.9
+#EXTVLCOPT:http-user-agent=iPhone
+https://stream.radio.co/s2ed3bec0a/listen
+#EXTINF:-1 tvg-id="La Red 910" tvg-name="Radio La Red 910 (AM)" tvg-logo="https://media.a24.com/adjuntos/296/migration/images/2020/6/10/brcRLnEriw.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio La Red 910 (AM)
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/LA_RED_AM910AAC.aac
+#EXTINF:-1 tvg-id="RADIO LATINA.ar_b3" tvg-name="Radio Latina 101.1" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="Radios Argentina" http-user-agent="iPhone",Radio Latina 101.1
+#EXTVLCOPT:http-user-agent=iPhone
+https://stream-gtlc.telecentro.net.ar/hls/radiolatinahls/0/playlist.m3u8?uid=0a592f65e40101730b694007871b9083
+#EXTINF:-1 tvg-id="Mega 98.3" tvg-name="Radio Mega 98.3" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/2d/MEGA.png/revision/latest?cb=20201007173112" group-title="Radios Argentina" http-user-agent="iPhone",Radio Mega 98.3
+#EXTVLCOPT:http-user-agent=iPhone
+https://mega.stweb.tv/mega983/live/chunks.m3u8
+#EXTINF:-1 tvg-id="Metro 95.1" tvg-name="Radio Metro 95.1" tvg-logo="https://escucharradios.com/sites/default/files/radio/logos/logo-radio-metro.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Metro 95.1
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/METROAAC.aac
+#EXTINF:-1 tvg-id="Mia 104.1" tvg-name="Radio Mia 104.1" tvg-logo="https://1.bp.blogspot.com/-MD0AMXAJ2l4/XWRAdZaXC5I/AAAAAAAAHZA/Eqkpy2maayQds1V-UAupd0_OVa3Bi9ZpwCLcBGAs/s1600/mia-fm-104-1.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Mia 104.1
+#EXTVLCOPT:http-user-agent=iPhone
+https://26683.live.streamtheworld.com/FM1041_56AAC.aac
+#EXTINF:-1 tvg-id="RADIO MITRE.ar" tvg-name="Radio Mitre 790 (AM)" tvg-logo="https://teatrocolon.org.ar/wp-content/uploads/2023/09/mitre.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Mitre 790 (AM)
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56.mp3
+#EXTINF:-1 tvg-id="Nacional Rock 93.7" tvg-name="Radio Nacional Rock 93.7" tvg-logo="https://www.radionacional.com.ar/reproductor/images/Logo_Rock.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Nacional Rock 93.7
+#EXTVLCOPT:http-user-agent=iPhone
+https://sa.mp3.icecast.magma.edge-access.net/sc_rad39
+#EXTINF:-1 tvg-id="Pop Radio 101.5" tvg-name="Radio Pop 101.5" tvg-logo="https://www.isec.edu.ar/img/egresados/logos/fm-pop-1015.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Pop 101.5
+#EXTVLCOPT:http-user-agent=iPhone
+https://popradio.stweb.tv/popradio/live/playlist.m3u8
+#EXTINF:-1 tvg-id="Rivadavia 630" tvg-name="Radio Rivadavia AM 630" tvg-logo="https://ecohouse.org.ar/wp-content/uploads/2016/04/varios.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Rivadavia AM 630
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/RIVADAVIAAAC.aac
+#EXTINF:-1 tvg-id="Rock & Pop 95.9" tvg-name="Radio Rock & Pop 95.9" tvg-logo="https://fmrockandpop.com/images/ryp/R&P_Logo_web_207x112px.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Rock & Pop 95.9
+#EXTVLCOPT:http-user-agent=iPhone
+https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac
+#EXTINF:-1 tvg-id="Sónica 102.3" tvg-name="Radio Sónica 102.3 (Paso de los Libres)" tvg-logo="https://radiosonicafm.com.ar/icons/icon@512.png?v1" group-title="Radios Argentina" http-user-agent="iPhone",Radio Sónica 102.3 (Paso de los Libres)
+#EXTVLCOPT:http-user-agent=iPhone
+https://01.solumedia.com.ar:8796/stream
+#EXTINF:-1 tvg-id="Vale 97.5" tvg-name="Radio Vale 97.5" tvg-logo="https://cdn.storage.foromedios.com/gallery/category_2/large.gallery_5617_2_29003.png.b66f81ad3042274ed27a569b3a963f47.png" group-title="Radios Argentina" http-user-agent="iPhone",Radio Vale 97.5
+#EXTVLCOPT:http-user-agent=iPhone
+http://vale.stweb.tv:1935/vale/live/playlist.m3u8

@@ -1919,21 +1919,28 @@
       state.allLiveChannels = [...state.liveChannels];
       render();
 
-      // Load static live_channels.json (3,537 Mariantv_plus channels) so GitHub Pages & offline mode always have Argentina, Deportes, etc.
+      // Load static live_channels.json (Mariantv_plus + verified Argentina & Pluto TV) so GitHub Pages & offline mode always have channels
       fetch("live_channels.json").then(r => r.ok ? r.json() : null).then(arr => {
         if (Array.isArray(arr) && arr.length) {
-          const normalized = arr.filter(c => c && c.id && c.streamUrl).map((c, idx) => ({
-            channelCode: String(c.id),
-            id: String(c.id),
-            index: c.channelNumber || (101 + idx),
-            number: c.channelNumber || (101 + idx),
-            name: String(c.title || ("Canal " + (101 + idx))),
-            title: String(c.title || ("Canal " + (101 + idx))),
-            category: String(c.category || "Argentina"),
-            logo: String(c.posterUrl || ""),
-            poster: String(c.posterUrl || ""),
-            streamUrl: String(c.streamUrl || "")
-          }));
+          const normalized = arr.filter(c => c && c.id && c.streamUrl).map((c, idx) => {
+            const ch = {
+              channelCode: String(c.id),
+              id: String(c.id),
+              index: c.channelNumber || (101 + idx),
+              number: c.channelNumber || (101 + idx),
+              name: String(c.title || ("Canal " + (101 + idx))),
+              title: String(c.title || ("Canal " + (101 + idx))),
+              category: String(c.category || "Argentina"),
+              logo: String(c.posterUrl || ""),
+              poster: String(c.posterUrl || ""),
+              streamUrl: String(c.streamUrl || "")
+            };
+            if (c.userAgent) ch.userAgent = String(c.userAgent);
+            if (c.referrer) ch.referrer = String(c.referrer);
+            if (c.needsProxy) ch.needsProxy = true;
+            if (c.plutoId) ch.plutoId = String(c.plutoId);
+            return ch;
+          });
           const seen = new Set(normalized.map(x => x.channelCode));
           const merged = [...normalized];
           (SNAP.liveChannels || []).forEach(p => {
@@ -2651,24 +2658,40 @@
         videoEl.playsInline = true;
         videoEl.onplaying = () => videoEl.classList.add("playing");
 
-        if (window.Hls && Hls.isSupported()) {
-          previewHls = new Hls({ maxBufferLength: 10, maxMaxBufferLength: 20, enableWorker: true });
-          previewHls.loadSource(streamUrl);
-          previewHls.attachMedia(videoEl);
-          previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
+        const launchPreview = (useProxy) => {
+          if (previewActiveCode !== code) return;
+          if (previewHls) { try { previewHls.destroy(); } catch (_) {} previewHls = null; }
+          const srcUrl = useProxy ? buildLiveProxyUrl(streamUrl, chObj) : streamUrl;
+          if (window.Hls && Hls.isSupported()) {
+            previewHls = new Hls({
+              maxBufferLength: 10,
+              maxMaxBufferLength: 20,
+              enableWorker: true,
+              manifestLoadingTimeOut: 10000,
+              fragLoadingTimeOut: 12000
+            });
+            previewHls.loadSource(srcUrl);
+            previewHls.attachMedia(videoEl);
+            previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
+              videoEl.play().catch(() => {});
+            });
+            previewHls.on(Hls.Events.ERROR, (_, errData) => {
+              if (errData && errData.fatal) {
+                try { previewHls.destroy(); } catch (_) {}
+                previewHls = null;
+                if (!useProxy && canUseServerProxy()) {
+                  launchPreview(true);
+                } else {
+                  videoEl.classList.remove("playing");
+                }
+              }
+            });
+          } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+            videoEl.src = srcUrl;
             videoEl.play().catch(() => {});
-          });
-          previewHls.on(Hls.Events.ERROR, (_, errData) => {
-            if (errData && errData.fatal) {
-              try { previewHls.destroy(); } catch (_) {}
-              previewHls = null;
-              videoEl.classList.remove("playing");
-            }
-          });
-        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-          videoEl.src = streamUrl;
-          videoEl.play().catch(() => {});
-        }
+          }
+        };
+        launchPreview(shouldPreferProxy(streamUrl, chObj));
       } catch (_) {}
     }
 
@@ -3457,13 +3480,30 @@
       subtitles: [],
       selectedSubIdx: -1,
       srtCues: [],
-      saveInterval: null
+      saveInterval: null,
+      liveWatchdogTimer: null,
+      liveReconnectTimer: null,
+      liveStableTimer: null,
+      liveSessionSeq: 0
     };
 
     function destroyActivePlayers() {
+      activePlayer.liveSessionSeq = (activePlayer.liveSessionSeq || 0) + 1;
       if (activePlayer.saveInterval) {
         clearInterval(activePlayer.saveInterval);
         activePlayer.saveInterval = null;
+      }
+      if (activePlayer.liveWatchdogTimer) {
+        clearInterval(activePlayer.liveWatchdogTimer);
+        activePlayer.liveWatchdogTimer = null;
+      }
+      if (activePlayer.liveReconnectTimer) {
+        clearTimeout(activePlayer.liveReconnectTimer);
+        activePlayer.liveReconnectTimer = null;
+      }
+      if (activePlayer.liveStableTimer) {
+        clearTimeout(activePlayer.liveStableTimer);
+        activePlayer.liveStableTimer = null;
       }
       if (activePlayer.mpegtsPlayer) {
         try {
@@ -3478,6 +3518,9 @@
         activePlayer.hlsPlayer = null;
       }
       const video = document.getElementById("videoEl");
+      video.onerror = null;
+      video.onended = null;
+      video.onplaying = null;
       video.pause();
       video.removeAttribute("src");
       video.load();
@@ -4398,9 +4441,37 @@
       return best;
     }
 
+    function toBase64Url(str) {
+      const bytes = new TextEncoder().encode(String(str || ""));
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function canUseServerProxy() {
+      return Boolean(API_BASE) || (typeof location !== "undefined" && /^https?:$/i.test(location.protocol));
+    }
+    function buildLiveProxyUrl(streamUrl, chObj) {
+      const base = API_BASE || "";
+      if (chObj && chObj.plutoId) {
+        return `${base}/api/pluto/${encodeURIComponent(chObj.plutoId)}/master.m3u8`;
+      }
+      let out = `${base}/api/live-proxy/m3u8?u=${encodeURIComponent(toBase64Url(streamUrl))}`;
+      if (chObj && chObj.userAgent) out += `&ua=${encodeURIComponent(toBase64Url(chObj.userAgent))}`;
+      if (chObj && chObj.referrer) out += `&ref=${encodeURIComponent(toBase64Url(chObj.referrer))}`;
+      return out;
+    }
+    function shouldPreferProxy(streamUrl, chObj) {
+      if (!canUseServerProxy() || !streamUrl) return false;
+      if (chObj && (chObj.plutoId || chObj.needsProxy || chObj.userAgent || chObj.referrer)) return true;
+      if (typeof location !== "undefined" && location.protocol === "https:" && /^http:\/\//i.test(streamUrl)) return true;
+      if (/:(1935|19360|4444|30443|4433|3249|3641|3637|3031|3391|5443|3922|8081|8080|8000|6060|9002|1503|48000)\b/.test(streamUrl)) return true;
+      return false;
+    }
+
     async function startLivePlayback(code, name, failedSet) {
       destroyActivePlayers();
       stopLivePreview();
+      const sessionSeq = activePlayer.liveSessionSeq;
       const modal = document.getElementById("playerModal");
       modal.classList.add("open");
       localStorage.setItem("mf_web_last_live", String(code));
@@ -4431,54 +4502,214 @@
       updateLiveFavBtn();
 
       try {
-        const chObj = state.liveChannels.find(c => String(c.channelCode || c.id) === String(code));
-        let fullLiveUrl = "";
+        const chObj = state.liveChannels.find(c => String(c.channelCode || c.id) === String(code))
+          || state.allLiveChannels.find(c => String(c.channelCode || c.id) === String(code));
+        let rawLiveUrl = "";
+        let isPortalResolved = false;
         if (chObj && chObj.streamUrl && /^https?:\/\//i.test(chObj.streamUrl)) {
-          fullLiveUrl = chObj.streamUrl;
+          rawLiveUrl = chObj.streamUrl;
         } else {
           const pb = await apiGet(`/api/resolve-live?code=${encodeURIComponent(code)}`);
-          fullLiveUrl = pb.streamUrl.startsWith("http") ? pb.streamUrl : (API_BASE + pb.streamUrl);
+          if (sessionSeq !== activePlayer.liveSessionSeq) return;
+          rawLiveUrl = pb.streamUrl.startsWith("http") ? pb.streamUrl : (API_BASE + pb.streamUrl);
+          isPortalResolved = true;
         }
+
         const video = document.getElementById("videoEl");
         video.controls = true;
         video.style.objectFit = liveZoomCover ? "cover" : "contain";
         activePlayer.hlsLevels = [];
         updateQualityButtonLabels();
-        if (window.Hls && Hls.isSupported()) {
-          const hls = new Hls({ enableWorker: false, lowLatencyMode: false });
-          activePlayer.hlsPlayer = hls;
-          hls.loadSource(fullLiveUrl);
-          hls.attachMedia(video);
-          let webReconnectTries = 0;
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            webReconnectTries = 0;
-            activePlayer.hlsLevels = Array.isArray(hls.levels) ? hls.levels : [];
-            applyPreferredHlsQuality(hls);
-            updateQualityButtonLabels();
+
+        const isDirectMp4 = /\.(mp4|webm|mkv)(\?|$)/i.test(rawLiveUrl);
+        const isRawTs = /\.ts(\?|$)/i.test(rawLiveUrl) && !/\.m3u8/i.test(rawLiveUrl);
+        const RETRY_DELAYS = [1500, 2500, 4000, 6000, 8000, 10000];
+        let lastMediaRecoverAt = 0;
+
+        const clearLiveTimers = () => {
+          if (activePlayer.liveWatchdogTimer) { clearInterval(activePlayer.liveWatchdogTimer); activePlayer.liveWatchdogTimer = null; }
+          if (activePlayer.liveReconnectTimer) { clearTimeout(activePlayer.liveReconnectTimer); activePlayer.liveReconnectTimer = null; }
+          if (activePlayer.liveStableTimer) { clearTimeout(activePlayer.liveStableTimer); activePlayer.liveStableTimer = null; }
+        };
+
+        const launchLiveStream = (useProxy, attempt) => {
+          if (sessionSeq !== activePlayer.liveSessionSeq || !activePlayer.isLive) return;
+          clearLiveTimers();
+          if (activePlayer.hlsPlayer) { try { activePlayer.hlsPlayer.destroy(); } catch (_) {} activePlayer.hlsPlayer = null; }
+          if (activePlayer.mpegtsPlayer) {
+            try { activePlayer.mpegtsPlayer.unload(); activePlayer.mpegtsPlayer.detachMediaElement(); activePlayer.mpegtsPlayer.destroy(); } catch (_) {}
+            activePlayer.mpegtsPlayer = null;
+          }
+          video.onerror = null;
+          video.onended = null;
+
+          const playUrl = (useProxy && !isPortalResolved && canUseServerProxy())
+            ? buildLiveProxyUrl(rawLiveUrl, chObj)
+            : rawLiveUrl;
+
+          const scheduleRetry = (nextProxy, msg) => {
+            if (sessionSeq !== activePlayer.liveSessionSeq || !activePlayer.isLive) return;
+            if (attempt >= RETRY_DELAYS.length) {
+              showSeekToast("Señal interrumpida — tocá Recargar o cambiá de canal");
+              return;
+            }
+            const waitMs = RETRY_DELAYS[attempt];
+            showSeekToast(msg || `Reconectando señal (${attempt + 1}/${RETRY_DELAYS.length})...`);
+            activePlayer.liveReconnectTimer = setTimeout(() => {
+              launchLiveStream(nextProxy, attempt + 1);
+            }, waitMs);
+          };
+
+          const armStableReset = () => {
+            if (activePlayer.liveStableTimer) clearTimeout(activePlayer.liveStableTimer);
+            activePlayer.liveStableTimer = setTimeout(() => {
+              if (sessionSeq === activePlayer.liveSessionSeq && !video.paused && !video.ended) {
+                attempt = 0;
+              }
+            }, 8000);
+          };
+
+          if (isDirectMp4) {
+            video.src = playUrl;
+            video.onplaying = armStableReset;
+            video.onerror = () => {
+              if (!useProxy && canUseServerProxy()) {
+                showSeekToast("Activando modo estable (proxy)...");
+                return launchLiveStream(true, attempt);
+              }
+              scheduleRetry(useProxy);
+            };
             video.play().catch(() => {});
-          });
-          hls.on(Hls.Events.LEVEL_SWITCHED, () => updateQualityButtonLabels());
-          hls.on(Hls.Events.ERROR, (ev, data) => {
-            if (data && data.fatal) {
-              if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-                hls.recoverMediaError();
-              } else if (webReconnectTries < 2) {
-                webReconnectTries += 1;
-                showSeekToast("Reconectando señal (" + webReconnectTries + "/2)...");
-                if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-                  hls.startLoad();
-                } else {
-                  startLivePlayback(code, name);
+            return;
+          }
+
+          if (isRawTs && window.mpegts && mpegts.isSupported()) {
+            const tsUrl = (useProxy && canUseServerProxy())
+              ? `${API_BASE || ""}/api/live-proxy/seg?u=${encodeURIComponent(toBase64Url(rawLiveUrl))}`
+              : rawLiveUrl;
+            const player = mpegts.createPlayer({ type: "mpegts", isLive: true, url: tsUrl }, { enableWorker: true });
+            activePlayer.mpegtsPlayer = player;
+            player.attachMediaElement(video);
+            player.load();
+            video.onplaying = armStableReset;
+            player.on(mpegts.Events.ERROR, () => {
+              if (!useProxy && canUseServerProxy()) {
+                showSeekToast("Activando modo estable (proxy)...");
+                return launchLiveStream(true, attempt);
+              }
+              scheduleRetry(useProxy);
+            });
+            video.play().catch(() => {});
+            return;
+          }
+
+          if (window.Hls && Hls.isSupported()) {
+            const hls = new Hls({
+              enableWorker: true,
+              lowLatencyMode: false,
+              liveSyncDurationCount: 3,
+              liveMaxLatencyDurationCount: 12,
+              liveDurationInfinity: true,
+              maxBufferLength: 25,
+              maxMaxBufferLength: 60,
+              backBufferLength: 15,
+              maxBufferHole: 1.5,
+              nudgeMaxRetry: 8,
+              manifestLoadingTimeOut: 15000,
+              manifestLoadingMaxRetry: 4,
+              manifestLoadingRetryDelay: 1000,
+              levelLoadingTimeOut: 15000,
+              levelLoadingMaxRetry: 4,
+              levelLoadingRetryDelay: 1000,
+              fragLoadingTimeOut: 20000,
+              fragLoadingMaxRetry: 5,
+              fragLoadingRetryDelay: 1000,
+              startFragPrefetch: true
+            });
+            activePlayer.hlsPlayer = hls;
+            hls.loadSource(playUrl);
+            hls.attachMedia(video);
+
+            let lastTime = -1;
+            let staleTicks = 0;
+            let liveRecoveryTried = false;
+
+            video.onplaying = () => {
+              staleTicks = 0;
+              liveRecoveryTried = false;
+              armStableReset();
+            };
+
+            video.onended = () => {
+              if (sessionSeq === activePlayer.liveSessionSeq && activePlayer.isLive) {
+                scheduleRetry(useProxy, "Señal reiniciando...");
+              }
+            };
+
+            activePlayer.liveWatchdogTimer = setInterval(() => {
+              if (sessionSeq !== activePlayer.liveSessionSeq || !activePlayer.isLive) return;
+              if (video.paused) return;
+              const cur = video.currentTime;
+              if (cur === lastTime || video.readyState <= 2) {
+                staleTicks++;
+                if (staleTicks === 3 && !liveRecoveryTried) {
+                  liveRecoveryTried = true;
+                  try {
+                    if (isFinite(hls.liveSyncPosition) && hls.liveSyncPosition > 0) {
+                      video.currentTime = hls.liveSyncPosition;
+                    }
+                    hls.startLoad();
+                  } catch (_) {}
+                } else if (staleTicks >= 5) {
+                  staleTicks = 0;
+                  scheduleRetry(useProxy || canUseServerProxy(), "Estabilizando señal en vivo...");
                 }
               } else {
-                showSeekToast("Señal interrumpida — tocá Recargar o cambiá de canal");
+                lastTime = cur;
+                staleTicks = 0;
+                liveRecoveryTried = false;
               }
-            }
-          });
-        } else {
-          video.src = fullLiveUrl;
-          video.play().catch(() => {});
-        }
+            }, 4000);
+
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+              if (sessionSeq !== activePlayer.liveSessionSeq) return;
+              activePlayer.hlsLevels = Array.isArray(hls.levels) ? hls.levels : [];
+              applyPreferredHlsQuality(hls);
+              updateQualityButtonLabels();
+              video.play().catch(() => {});
+            });
+            hls.on(Hls.Events.LEVEL_SWITCHED, () => updateQualityButtonLabels());
+            hls.on(Hls.Events.ERROR, (ev, data) => {
+              if (sessionSeq !== activePlayer.liveSessionSeq || !data || !data.fatal) return;
+              if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                const nowMs = Date.now();
+                if (nowMs - lastMediaRecoverAt < 15000) {
+                  try { hls.swapAudioCodec(); } catch (_) {}
+                }
+                lastMediaRecoverAt = nowMs;
+                hls.recoverMediaError();
+                return;
+              }
+              if (!useProxy && !isPortalResolved && canUseServerProxy()) {
+                showSeekToast("Activando modo estable (proxy)...");
+                return launchLiveStream(true, attempt);
+              }
+              scheduleRetry(useProxy);
+            });
+          } else {
+            video.src = playUrl;
+            video.onplaying = armStableReset;
+            video.onerror = () => {
+              if (!useProxy && !isPortalResolved && canUseServerProxy()) {
+                return launchLiveStream(true, attempt);
+              }
+              scheduleRetry(useProxy);
+            };
+            video.play().catch(() => {});
+          }
+        };
+
+        launchLiveStream(shouldPreferProxy(rawLiveUrl, chObj), 0);
       } catch (e) {
         document.getElementById("playerTitle").textContent = "Iniciá Iniciar_Marianflix_Web.bat para reproducir TV en vivo";
       }

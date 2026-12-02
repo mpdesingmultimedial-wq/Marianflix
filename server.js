@@ -10,6 +10,10 @@ const dnsx = require("./dnsx.js");
 
 const PORT = process.env.PORT || 3080;
 
+const DEFAULT_LIVE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+const httpKeepAliveAgent = new http.Agent({ keepAlive: true, maxSockets: 128, keepAliveMsecs: 15000 });
+const httpsKeepAliveAgent = new https.Agent({ keepAlive: true, maxSockets: 128, keepAliveMsecs: 15000, rejectUnauthorized: false });
+
 const streamTokens = new Map();
 
 function registerStream(targetUrl, headers, isLive, extra) {
@@ -20,11 +24,87 @@ function registerStream(targetUrl, headers, isLive, extra) {
     isLive: !!isLive,
     at: Date.now()
   }, extra || {}));
-  if (streamTokens.size > 60) {
+  if (streamTokens.size > 500) {
     const oldest = streamTokens.keys().next().value;
     streamTokens.delete(oldest);
   }
   return token;
+}
+
+function b64uEncode(str) {
+  return Buffer.from(String(str || ""), "utf8").toString("base64url");
+}
+
+function b64uDecode(str) {
+  try {
+    return Buffer.from(String(str || ""), "base64url").toString("utf8");
+  } catch (_) {
+    return "";
+  }
+}
+
+function isAllowedUpstreamUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  if (!/^https?:\/\//i.test(rawUrl.trim())) return false;
+  try {
+    const p = new URL(rawUrl.trim());
+    const h = (p.hostname || "").toLowerCase();
+    if (!h) return false;
+    if (h === "localhost" || h === "::1" || h === "0.0.0.0") return false;
+    if (/^(127\.|10\.|169\.254\.|192\.168\.)/.test(h)) return false;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function rewriteHlsManifest(rawManifest, targetUrl, makeManifestUrl, makeAssetUrl) {
+  const lines = String(rawManifest || "").split(/\r?\n/);
+  let prevWasStreamInf = false;
+  return lines
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return line;
+      if (trimmed.startsWith("#")) {
+        prevWasStreamInf = trimmed.startsWith("#EXT-X-STREAM-INF");
+        const isManifestAttrTag =
+          trimmed.startsWith("#EXT-X-MEDIA") ||
+          trimmed.startsWith("#EXT-X-I-FRAME-STREAM-INF");
+        const isAssetAttrTag =
+          trimmed.startsWith("#EXT-X-KEY") ||
+          trimmed.startsWith("#EXT-X-MAP");
+        if (isManifestAttrTag || isAssetAttrTag) {
+          return line.replace(/URI="([^"]+)"/gi, (_, rawUri) => {
+            try {
+              const abs = new URL(rawUri, targetUrl).href;
+              const nextUri = isManifestAttrTag ? makeManifestUrl(abs) : makeAssetUrl(abs);
+              return `URI="${nextUri}"`;
+            } catch (_) {
+              return `URI="${rawUri}"`;
+            }
+          });
+        }
+        return line;
+      }
+      const wasStreamInf = prevWasStreamInf;
+      prevWasStreamInf = false;
+      try {
+        const abs = new URL(trimmed, targetUrl).href;
+        const looksAsset = /\.(ts|m4s|mp4|aac|mp3|vtt|webvtt|key)(\?|$)/i.test(abs);
+        const looksManifest = wasStreamInf || (!looksAsset && (/\.m3u8(\?|$)/i.test(abs) || /chunklist|playlist|manifest/i.test(abs)));
+        return looksManifest ? makeManifestUrl(abs) : makeAssetUrl(abs);
+      } catch (_) {
+        return line;
+      }
+    })
+    .join("\n");
+}
+
+function buildPlutoMasterUrl(channelId) {
+  const did = crypto.randomUUID();
+  const sid = crypto.randomUUID();
+  return `https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/${encodeURIComponent(channelId)}/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=${did}&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&sid=${sid}&serverSideAds=false`;
 }
 
 function swapTsPids(buf, pidA, pidB) {
@@ -143,33 +223,62 @@ function sendJson(res, status, payload) {
   res.end(body);
 }
 
-function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTransform) {
-  const parsed = url.parse(targetUrl);
+function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTransform, opts) {
+  const cfg = opts || {};
+  const redirectDepth = cfg.redirectDepth || 0;
+  const useDnsx = cfg.useDnsx !== undefined ? !!cfg.useDnsx : true;
+  if (redirectDepth > 6) {
+    if (!clientRes.headersSent) {
+      clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      clientRes.end("Too many redirects");
+    }
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(targetUrl);
+  } catch (_) {
+    if (!clientRes.headersSent) {
+      clientRes.writeHead(400, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      clientRes.end("Invalid upstream URL");
+    }
+    return;
+  }
   const isHttps = parsed.protocol === "https:";
   const host = parsed.hostname;
   if (!host) {
-    clientRes.writeHead(502);
-    return clientRes.end("Invalid upstream host");
+    if (!clientRes.headersSent) {
+      clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      clientRes.end("Invalid upstream host");
+    }
+    return;
   }
 
-  dnsx.resolve(host, (dErr, dRes) => {
-    const ip = (!dErr && dRes && dRes.ips && dRes.ips[0]) || host;
-    const reqHeaders = Object.assign({}, customHeaders || {}, {
-      Host: parsed.host
-    });
-    if (clientReq.headers.range && !onBodyTransform) {
+  const doRequest = (resolvedIp) => {
+    const reqHeaders = Object.assign(
+      {
+        "User-Agent": DEFAULT_LIVE_UA,
+        Accept: "*/*"
+      },
+      customHeaders || {},
+      { Host: parsed.host }
+    );
+    if (onBodyTransform) {
+      reqHeaders["Accept-Encoding"] = "identity";
+    } else if (clientReq && clientReq.headers && clientReq.headers.range) {
       reqHeaders.Range = clientReq.headers.range;
     }
 
     const options = {
-      hostname: ip,
+      hostname: resolvedIp || host,
       port: parsed.port || (isHttps ? 443 : 80),
-      path: parsed.path,
+      path: parsed.pathname + parsed.search,
       method: "GET",
+      agent: isHttps ? httpsKeepAliveAgent : httpKeepAliveAgent,
       servername: host,
       rejectUnauthorized: false,
-      headers: reqHeaders,
-      timeout: 15000
+      headers: reqHeaders
     };
 
     const upReq = (isHttps ? https : http).request(options, (upRes) => {
@@ -178,17 +287,36 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
         upRes.statusCode < 400 &&
         upRes.headers.location
       ) {
-        const nextUrl = url.resolve(targetUrl, upRes.headers.location);
+        let nextUrl;
+        try {
+          nextUrl = new URL(upRes.headers.location, targetUrl).href;
+        } catch (_) {
+          upRes.resume();
+          if (!clientRes.headersSent) {
+            clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+            clientRes.end("Invalid redirect URL");
+          }
+          return;
+        }
         upRes.resume();
-        return proxyRequest(nextUrl, customHeaders, clientReq, clientRes, onBodyTransform);
+        return proxyRequest(nextUrl, customHeaders, clientReq, clientRes, onBodyTransform, {
+          redirectDepth: redirectDepth + 1,
+          useDnsx
+        });
       }
 
       if (onBodyTransform) {
         const chunks = [];
         upRes.on("data", (c) => chunks.push(c));
+        upRes.on("error", (err) => {
+          if (!clientRes.headersSent) {
+            clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+            clientRes.end("Upstream read error: " + err.message);
+          }
+        });
         upRes.on("end", () => {
-          const rawText = Buffer.concat(chunks).toString("utf8");
-          onBodyTransform(upRes.statusCode || 200, upRes.headers, rawText);
+          const rawBuf = Buffer.concat(chunks);
+          onBodyTransform(upRes.statusCode || 200, upRes.headers, rawBuf.toString("utf8"), targetUrl, rawBuf);
         });
         return;
       }
@@ -204,11 +332,20 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
 
       clientRes.writeHead(upRes.statusCode || 200, outHeaders);
       upRes.pipe(clientRes);
-      clientReq.on("close", () => {
-        try { upRes.destroy(); } catch (_) {}
+      upRes.on("error", () => {
+        try { clientRes.end(); } catch (_) {}
       });
+      if (clientReq) {
+        clientReq.on("close", () => {
+          try { upRes.destroy(); } catch (_) {}
+          try { upReq.destroy(); } catch (_) {}
+        });
+      }
     });
 
+    upReq.setTimeout(15000, () => {
+      try { upReq.destroy(new Error("Upstream timeout")); } catch (_) {}
+    });
     upReq.on("error", (err) => {
       if (!clientRes.headersSent) {
         clientRes.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
@@ -216,7 +353,16 @@ function proxyRequest(targetUrl, customHeaders, clientReq, clientRes, onBodyTran
       }
     });
     upReq.end();
-  });
+  };
+
+  if (useDnsx) {
+    dnsx.resolve(host, (dErr, dRes) => {
+      const ip = (!dErr && dRes && dRes.ips && dRes.ips[0]) || host;
+      doRequest(ip);
+    });
+  } else {
+    doRequest(host);
+  }
 }
 
 const SHELF_IDS = {
@@ -329,6 +475,9 @@ try {
   const saved = JSON.parse(fs.readFileSync(CUSTOM_VOD_FILE, "utf8"));
   if (saved && Array.isArray(saved.items)) customVodState = saved;
 } catch (_) {}
+if (process.env.MANUAL_PROXY_URL || process.env.PROXY_URL) {
+  magis.setManualProxy(String(process.env.MANUAL_PROXY_URL || process.env.PROXY_URL).trim());
+}
 try {
   const savedProxy = JSON.parse(fs.readFileSync(PROXY_CONFIG_FILE, "utf8"));
   if (savedProxy && savedProxy.proxyUrl) magis.setManualProxy(savedProxy.proxyUrl);
@@ -357,9 +506,55 @@ setInterval(() => {
   }
 }, 15 * 60 * 1000);
 
+// Load Mariantv_plus direct channels once at startup & refresh only if file mtime changes (max once per 30s)
+const LIVE_CHANNELS_FILE = path.join(__dirname, "live_channels.json");
+let localTvPlusChannels = [];
+let localTvPlusMtimeMs = 0;
+let localTvPlusLastCheck = 0;
+
+function getLocalTvPlusChannels() {
+  const now = Date.now();
+  if (localTvPlusChannels.length && (now - localTvPlusLastCheck) < 30000) {
+    return localTvPlusChannels;
+  }
+  localTvPlusLastCheck = now;
+  try {
+    const st = fs.statSync(LIVE_CHANNELS_FILE);
+    if (localTvPlusChannels.length && st.mtimeMs === localTvPlusMtimeMs) {
+      return localTvPlusChannels;
+    }
+    const rawTv = JSON.parse(fs.readFileSync(LIVE_CHANNELS_FILE, "utf8"));
+    if (Array.isArray(rawTv)) {
+      localTvPlusChannels = rawTv.filter(c => c && c.id && c.streamUrl).map((c, idx) => {
+        const ch = {
+          channelCode: String(c.id),
+          id: String(c.id),
+          index: c.channelNumber || (101 + idx),
+          number: c.channelNumber || (101 + idx),
+          name: String(c.title || ("Canal " + (101 + idx))),
+          title: String(c.title || ("Canal " + (101 + idx))),
+          category: String(c.category || "Argentina"),
+          logo: String(c.posterUrl || ""),
+          poster: String(c.posterUrl || ""),
+          streamUrl: String(c.streamUrl || "")
+        };
+        if (c.userAgent) ch.userAgent = String(c.userAgent);
+        if (c.referrer) ch.referrer = String(c.referrer);
+        if (c.needsProxy) ch.needsProxy = true;
+        if (c.plutoId) ch.plutoId = String(c.plutoId);
+        return ch;
+      });
+      localTvPlusMtimeMs = st.mtimeMs;
+    }
+  } catch (_) {}
+  return localTvPlusChannels;
+}
+getLocalTvPlusChannels();
+
 const server = http.createServer((req, res) => {
   const parsed = url.parse(req.url, true);
   const pathname = parsed.pathname || "/";
+  const livePool = getLocalTvPlusChannels();
 
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
@@ -469,32 +664,13 @@ const server = http.createServer((req, res) => {
     });
   }
 
-// Load Mariantv_plus direct channels for merged TV grid
-let localTvPlusChannels = [];
-try {
-  const rawTv = JSON.parse(fs.readFileSync(path.join(__dirname, "live_channels.json"), "utf8"));
-  if (Array.isArray(rawTv)) {
-    localTvPlusChannels = rawTv.filter(c => c && c.id && c.streamUrl).map((c, idx) => ({
-      channelCode: String(c.id),
-      id: String(c.id),
-      index: c.channelNumber || (101 + idx),
-      number: c.channelNumber || (101 + idx),
-      name: String(c.title || ("Canal " + (101 + idx))),
-      title: String(c.title || ("Canal " + (101 + idx))),
-      category: String(c.category || "Argentina"),
-      logo: String(c.posterUrl || ""),
-      poster: String(c.posterUrl || ""),
-      streamUrl: String(c.streamUrl || "")
-    }));
-  }
-} catch (_) {}
-
   // API: Live Categories (all Mariantv_plus categories + Marianflix Portal categories, 3.5s timeout so it NEVER hangs!)
   if (pathname === "/api/live-categories") {
     let sent = false;
     const baseMerged = [
       { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
       { id: "__ARGENTINA__", name: "Argentina" },
+      { id: "__LOCAL_CAT__:Pluto TV", name: "Pluto TV (Gratis HD)" },
       { id: "__LOCAL_CAT__:Deportes", name: "Deportes" },
       { id: "__LOCAL_CAT__:Cine y Series", name: "Cine y Series" },
       { id: "__LOCAL_CAT__:Noticias", name: "Noticias" },
@@ -530,14 +706,60 @@ try {
   // API: M3U Playlist Export for Roku / Smart TV M3U Players (serves verified live playlists first!)
   if (pathname === "/api/playlist.m3u" || pathname === "/playlist.m3u" || pathname === "/api/argentina.m3u" || pathname === "/argentina.m3u") {
     const onlyArg = pathname.includes("argentina") || String(parsed.query.country || "").toLowerCase() === "ar";
+    const useProxyExport = String(parsed.query.proxy || "") === "1";
+    const proto = (req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || "http";
+    const reqHost = req.headers.host || ("localhost:" + PORT);
+    const origin = `${proto}://${reqHost}`;
+
+    const rewriteM3uBodyToProxy = (rawM3u) => {
+      const lines = String(rawM3u || "").split(/\r?\n/);
+      let pendingUa = "";
+      let pendingRef = "";
+      return lines.map((line) => {
+        const t = line.trim();
+        if (t.startsWith("#EXTINF")) {
+          const mUa = /http-user-agent="([^"]*)"/i.exec(t);
+          const mRef = /http-referrer="([^"]*)"/i.exec(t);
+          pendingUa = mUa ? mUa[1] : "";
+          pendingRef = mRef ? mRef[1] : "";
+          return line;
+        }
+        if (t.startsWith("#EXTVLCOPT:http-user-agent=")) {
+          pendingUa = t.slice("#EXTVLCOPT:http-user-agent=".length).trim();
+          return line;
+        }
+        if (t.startsWith("#EXTVLCOPT:http-referrer=")) {
+          pendingRef = t.slice("#EXTVLCOPT:http-referrer=".length).trim();
+          return line;
+        }
+        if (t && !t.startsWith("#") && /^https?:\/\//i.test(t)) {
+          const plutoM = /pluto\.tv\/stitch\/hls\/channel\/([^/]+)\//i.exec(t);
+          let outUrl;
+          if (plutoM) {
+            outUrl = `${origin}/api/pluto/${encodeURIComponent(plutoM[1])}/master.m3u8`;
+          } else {
+            outUrl = `${origin}/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(t))}`;
+            if (pendingUa) outUrl += `&ua=${encodeURIComponent(b64uEncode(pendingUa))}`;
+            if (pendingRef) outUrl += `&ref=${encodeURIComponent(b64uEncode(pendingRef))}`;
+          }
+          pendingUa = "";
+          pendingRef = "";
+          return outUrl;
+        }
+        if (!t) { pendingUa = ""; pendingRef = ""; }
+        return line;
+      }).join("\n");
+    };
+
     const staticFile = path.join(__dirname, onlyArg ? "argentina.m3u" : "playlist.m3u");
     if (fs.existsSync(staticFile)) {
-      const verifiedBody = fs.readFileSync(staticFile, "utf8");
+      const rawVerified = fs.readFileSync(staticFile, "utf8");
+      const verifiedBody = useProxyExport ? rewriteM3uBodyToProxy(rawVerified) : rawVerified;
       res.writeHead(200, {
         "Content-Type": "audio/x-mpegurl; charset=utf-8",
         "Content-Disposition": `inline; filename="${onlyArg ? "marianflix_argentina.m3u" : "marianflix_tv.m3u"}"`,
         "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=300"
+        "Cache-Control": useProxyExport ? "no-store" : "public, max-age=300"
       });
       return res.end(verifiedBody);
     }
@@ -569,7 +791,7 @@ try {
     };
     const cleanAttr = (s) => String(s || "").replace(/["\r\n]/g, " ").trim();
 
-    let list = localTvPlusChannels.filter(c => c && c.streamUrl && /^https?:\/\//i.test(c.streamUrl) && !isAdultCh(c));
+    let list = livePool.filter(c => c && c.streamUrl && /^https?:\/\//i.test(c.streamUrl) && !isAdultCh(c));
     if (onlyArg) {
       list = list.filter(c => String(c.category || "").toLowerCase() === "argentina");
       list.sort((a, b) => argPriority(a) - argPriority(b));
@@ -589,12 +811,13 @@ try {
       lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${name}" tvg-logo="${logo}" group-title="${group}",${name}`);
       lines.push(ch.streamUrl);
     });
-    const body = lines.join("\n") + "\n";
+    const rawBody = lines.join("\n") + "\n";
+    const body = useProxyExport ? rewriteM3uBodyToProxy(rawBody) : rawBody;
     res.writeHead(200, {
       "Content-Type": "audio/x-mpegurl; charset=utf-8",
       "Content-Disposition": `inline; filename="${onlyArg ? "marianflix_argentina.m3u" : "marianflix_tv.m3u"}"`,
       "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=300"
+      "Cache-Control": useProxyExport ? "no-store" : "public, max-age=300"
     });
     return res.end(body);
   }
@@ -603,17 +826,17 @@ try {
   if (pathname === "/api/live-channels") {
     const rawCol = String(parsed.query.columnId || "__ALL_MERGED__");
     if (rawCol === "__ARGENTINA__") {
-      const localArg = localTvPlusChannels.filter(c => c.category.toLowerCase() === "argentina");
+      const localArg = livePool.filter(c => c.category.toLowerCase() === "argentina");
       return sendJson(res, 200, { channels: localArg });
     }
     if (rawCol.startsWith("__LOCAL_CAT__:")) {
       const targetCat = rawCol.slice("__LOCAL_CAT__:".length).toLowerCase();
       return sendJson(res, 200, {
-        channels: localTvPlusChannels.filter(c => c.category.toLowerCase() === targetCat)
+        channels: livePool.filter(c => c.category.toLowerCase() === targetCat)
       });
     }
     if (rawCol === "__MARIANTV__") {
-      return sendJson(res, 200, { channels: localTvPlusChannels });
+      return sendJson(res, 200, { channels: livePool });
     }
     const colId = (rawCol === "__ALL_MERGED__" || rawCol === "76182") ? 76182 : (parseInt(rawCol, 10) || 76182);
     let sent = false;
@@ -622,7 +845,7 @@ try {
       sent = true;
       const portalList = Array.isArray(chs) ? chs : [];
       if (rawCol === "__ALL_MERGED__" || rawCol === "76182") {
-        const out = [...localTvPlusChannels];
+        const out = [...livePool];
         const seen = new Set(out.map(c => c.channelCode));
         let nextNum = out.reduce((m, c) => Math.max(m, c.number || 100), 100) + 1;
         portalList.forEach(p => {
@@ -868,6 +1091,168 @@ try {
     });
   }
 
+  // API: Direct HLS Redirect for Roku Video node resolving portal Live TV channels
+  if (pathname === "/api/resolve-live-m3u8") {
+    const code = parsed.query.code || "";
+    return magis.resolveLive(code, (err, pb) => {
+      if (err) {
+        res.writeHead(502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+        return res.end(err.message);
+      }
+      const token = registerStream(pb.url, pb.headers, true);
+      res.writeHead(302, {
+        Location: `/api/hls/${token}/index.m3u8`,
+        "Access-Control-Allow-Origin": "*",
+        "Cache-Control": "no-store"
+      });
+      return res.end();
+    });
+  }
+
+  // API: Stateless Live HLS Proxy (fixes CORS, Mixed Content, custom User-Agent/Referer, non-standard ports & TLS certs)
+  if (pathname === "/api/live-proxy/m3u8" || pathname === "/api/live-proxy/seg") {
+    const rawU = b64uDecode(parsed.query.u || "");
+    if (!isAllowedUpstreamUrl(rawU)) {
+      res.writeHead(400, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      return res.end("Invalid or disallowed stream URL");
+    }
+    const ua = b64uDecode(parsed.query.ua || "");
+    const ref = b64uDecode(parsed.query.ref || "");
+    const customHeaders = {};
+    if (ua) customHeaders["User-Agent"] = ua;
+    if (ref) customHeaders["Referer"] = ref;
+    const suffix =
+      (ua ? `&ua=${encodeURIComponent(b64uEncode(ua))}` : "") +
+      (ref ? `&ref=${encodeURIComponent(b64uEncode(ref))}` : "");
+
+    if (pathname === "/api/live-proxy/seg") {
+      return proxyRequest(rawU, customHeaders, req, res, null, { useDnsx: false });
+    }
+
+    return proxyRequest(
+      rawU,
+      customHeaders,
+      req,
+      res,
+      (status, headers, rawManifest, finalUrl, rawBuf) => {
+        if (status >= 400) {
+          res.writeHead(status === 404 ? 404 : 502, {
+            "Content-Type": "text/plain",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store"
+          });
+          return res.end(`Upstream HTTP ${status}`);
+        }
+        const trimmed = String(rawManifest || "").trimStart();
+        if (!trimmed.startsWith("#EXTM3U")) {
+          res.writeHead(200, {
+            "Content-Type": (headers && headers["content-type"]) || "application/octet-stream",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store"
+          });
+          return res.end(rawBuf || rawManifest);
+        }
+        const rewritten = rewriteHlsManifest(
+          rawManifest,
+          finalUrl || rawU,
+          (abs) => `/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`,
+          (abs) => `/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}${suffix}`
+        );
+        res.writeHead(200, {
+          "Content-Type": "application/vnd.apple.mpegurl",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-store"
+        });
+        res.end(rewritten);
+      },
+      { useDnsx: false }
+    );
+  }
+
+  // API: Dynamic Pluto TV Stitcher Proxy (fresh sid & deviceId per session so streams never expire)
+  if (pathname.startsWith("/api/pluto/") && pathname.endsWith("/master.m3u8")) {
+    const channelId = decodeURIComponent(pathname.slice("/api/pluto/".length, -"/master.m3u8".length)).trim();
+    if (!channelId || channelId.includes("/")) {
+      res.writeHead(400, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      return res.end("Invalid Pluto channel ID");
+    }
+    const masterUrl = buildPlutoMasterUrl(channelId);
+    return proxyRequest(
+      masterUrl,
+      { "User-Agent": DEFAULT_LIVE_UA },
+      req,
+      res,
+      (status, headers, rawManifest, finalUrl) => {
+        if (status >= 400 || !String(rawManifest || "").trimStart().startsWith("#EXTM3U")) {
+          res.writeHead(status >= 400 ? 502 : 502, {
+            "Content-Type": "text/plain",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store"
+          });
+          return res.end(`Pluto upstream error (${status})`);
+        }
+        const rewritten = rewriteHlsManifest(
+          rawManifest,
+          finalUrl || masterUrl,
+          (abs) => `/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}`,
+          (abs) => `/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}`
+        );
+        res.writeHead(200, {
+          "Content-Type": "application/vnd.apple.mpegurl",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-store"
+        });
+        res.end(rewritten);
+      },
+      { useDnsx: false }
+    );
+  }
+
+  // API: Generic Proxy for Custom VOD M3U streams
+  if (pathname === "/api/proxy") {
+    const targetUrl = String(parsed.query.url || "").trim();
+    if (!isAllowedUpstreamUrl(targetUrl)) {
+      res.writeHead(400, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+      return res.end("Invalid proxy url");
+    }
+    if (/\.m3u8(\?|$)/i.test(targetUrl)) {
+      return proxyRequest(
+        targetUrl,
+        { "User-Agent": DEFAULT_LIVE_UA },
+        req,
+        res,
+        (status, headers, rawManifest, finalUrl, rawBuf) => {
+          if (status >= 400) {
+            res.writeHead(status === 404 ? 404 : 502, { "Content-Type": "text/plain", "Access-Control-Allow-Origin": "*" });
+            return res.end(`Upstream HTTP ${status}`);
+          }
+          const trimmed = String(rawManifest || "").trimStart();
+          if (!trimmed.startsWith("#EXTM3U")) {
+            res.writeHead(200, {
+              "Content-Type": (headers && headers["content-type"]) || "application/octet-stream",
+              "Access-Control-Allow-Origin": "*"
+            });
+            return res.end(rawBuf || rawManifest);
+          }
+          const rewritten = rewriteHlsManifest(
+            rawManifest,
+            finalUrl || targetUrl,
+            (abs) => `/api/live-proxy/m3u8?u=${encodeURIComponent(b64uEncode(abs))}`,
+            (abs) => `/api/live-proxy/seg?u=${encodeURIComponent(b64uEncode(abs))}`
+          );
+          res.writeHead(200, {
+            "Content-Type": "application/vnd.apple.mpegurl",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store"
+          });
+          res.end(rewritten);
+        },
+        { useDnsx: false }
+      );
+    }
+    return proxyRequest(targetUrl, { "User-Agent": DEFAULT_LIVE_UA }, req, res, null, { useDnsx: false });
+  }
+
   // API: Proxy Subtitle SRT
   if (pathname === "/api/sub") {
     const subUrl = parsed.query.url || "";
@@ -990,6 +1375,9 @@ try {
       res.writeHead(404);
       return res.end("HLS token expired");
     }
+    entry.at = Date.now();
+    streamTokens.delete(token);
+    streamTokens.set(token, entry);
 
     if (subPath === "index.m3u8" || subPath.startsWith("child_")) {
       const targetUrl =
@@ -997,23 +1385,21 @@ try {
           ? entry.url
           : Buffer.from(subPath.slice("child_".length), "base64url").toString("utf8");
 
-      return proxyRequest(targetUrl, entry.headers, req, res, (status, headers, rawManifest) => {
-        const lines = String(rawManifest || "").split(/\r?\n/);
-        const rewritten = lines
-          .map((line) => {
-            const trimmed = line.trim();
-            if (!trimmed) return line;
-            if (!trimmed.startsWith("#")) {
-              const abs = url.resolve(targetUrl, trimmed);
-              const b64 = Buffer.from(abs, "utf8").toString("base64url");
-              if (abs.includes(".m3u8")) {
-                return `/api/hls/${token}/child_${b64}`;
-              }
-              return `/api/hls/${token}/seg_${b64}.ts`;
-            }
-            return line;
-          })
-          .join("\n");
+      return proxyRequest(targetUrl, entry.headers, req, res, (status, headers, rawManifest, finalUrl) => {
+        if (status >= 400) {
+          res.writeHead(status === 404 ? 404 : 502, {
+            "Content-Type": "text/plain",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store"
+          });
+          return res.end(`Upstream HTTP ${status}`);
+        }
+        const rewritten = rewriteHlsManifest(
+          rawManifest,
+          finalUrl || targetUrl,
+          (abs) => `/api/hls/${token}/child_${Buffer.from(abs, "utf8").toString("base64url")}`,
+          (abs) => `/api/hls/${token}/seg_${Buffer.from(abs, "utf8").toString("base64url")}.ts`
+        );
 
         res.writeHead(200, {
           "Content-Type": "application/vnd.apple.mpegurl",

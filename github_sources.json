@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-02T02:16:20.280Z",
-  "totalVerified": 2563,
-  "argentinaVerified": 186,
-  "sudamericaVerified": 882,
+  "updatedAt": "2026-12-02T03:11:42.778Z",
+  "totalVerified": 2251,
+  "argentinaVerified": 187,
+  "sudamericaVerified": 954,
   "categoryBreakdown": {
-    "Argentina": 186,
+    "Argentina": 187,
     "Uruguay": 9,
     "Chile": 190,
     "Paraguay": 53,
@@ -13,16 +13,16 @@
     "Ecuador": 53,
     "Colombia": 103,
     "Venezuela": 62,
-    "Plex TV": 274,
-    "Samsung TV Plus": 189,
     "TV Abierta": 551,
     "Noticias": 89,
-    "Entretenimiento": 163,
-    "Cine y Series": 259,
-    "Música": 84,
+    "Entretenimiento": 166,
+    "Cine y Series": 269,
+    "Música": 83,
     "Deportes": 16,
-    "Infantil": 29,
-    "Cultura y Ciencia": 27
+    "Infantil": 34,
+    "Cultura y Ciencia": 27,
+    "LG Channels AR": 71,
+    "LG Channels LATAM": 62
   },
   "sources": [
     {
@@ -39,16 +39,6 @@
       "tag": "free_ve",
       "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8",
       "fetchedCount": 9
-    },
-    {
-      "tag": "buddy_samsung_es",
-      "url": "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_es.m3u",
-      "fetchedCount": 192
-    },
-    {
-      "tag": "buddy_plex_mx",
-      "url": "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_mx.m3u",
-      "fetchedCount": 278
     },
     {
       "tag": "iptv_uy",
@@ -169,6 +159,21 @@
       "tag": "tdt",
       "url": "https://www.tdtchannels.com/lists/tv.m3u",
       "fetchedCount": 576
+    },
+    {
+      "tag": "nicor_arglo",
+      "url": "https://raw.githubusercontent.com/nicor1029/Argentina/refs/heads/main/arglo.m3u",
+      "fetchedCount": 40
+    },
+    {
+      "tag": "lg_ar",
+      "url": "https://www.apsattv.com/arlg.m3u",
+      "fetchedCount": 77
+    },
+    {
+      "tag": "lg_mx",
+      "url": "https://www.apsattv.com/mxlg.m3u",
+      "fetchedCount": 143
     }
   ]
 }

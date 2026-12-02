@@ -1919,7 +1919,7 @@
       state.allLiveChannels = [...state.liveChannels];
       render();
 
-      // Load static live_channels.json (Argentina, Sudamérica, Plex TV, Samsung TV Plus y LATAM) so GitHub Pages & offline mode always have channels
+      // Load static live_channels.json (Argentina, Sudamérica, LG Channels y LATAM) so GitHub Pages & offline mode always have channels
       fetch("live_channels.json").then(r => r.ok ? r.json() : null).then(arr => {
         if (Array.isArray(arr) && arr.length) {
           const normalized = arr.filter(c => c && c.id && c.streamUrl).map((c, idx) => {

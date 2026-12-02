@@ -567,6 +567,46 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  // Diagnostic M3U summary (channels, unique groups, repeated tvg-id check, EPG header)
+  if (pathname === "/api/m3u-status") {
+    const m3uNames = [
+      "argentina.m3u",
+      "argentina_estable.m3u",
+      "sudamerica.m3u",
+      "sudamerica_estable.m3u",
+      "playlist.m3u",
+      "playlist_estable.m3u"
+    ];
+    const files = {};
+    for (const fname of m3uNames) {
+      const fp = path.join(__dirname, fname);
+      if (!fs.existsSync(fp)) continue;
+      const txt = fs.readFileSync(fp, "utf8");
+      const firstLine = (txt.split(/\r?\n/)[0] || "").trim();
+      const entries = txt.match(/^#EXTINF[^\n]*/gm) || [];
+      const groups = new Set();
+      const ids = new Set();
+      let repeatedIds = 0;
+      for (const e of entries) {
+        const g = /group-title=(?:"([^"]*)"|'([^']*)'|([^\s,]+))/.exec(e);
+        if (g) groups.add(g[1] !== undefined ? g[1] : (g[2] !== undefined ? g[2] : g[3]));
+        const i = /tvg-id=(?:"([^"]*)"|'([^']*)'|([^\s,]+))/.exec(e);
+        const idVal = i && (i[1] !== undefined ? i[1] : (i[2] !== undefined ? i[2] : i[3]));
+        if (idVal) {
+          if (ids.has(idVal)) repeatedIds += 1;
+          else ids.add(idVal);
+        }
+      }
+      files[fname] = {
+        channels: entries.length,
+        groups: groups.size,
+        repeatedIds,
+        hasEpgHeader: /x-tvg-url="/i.test(firstLine)
+      };
+    }
+    return sendJson(res, 200, { ok: true, files, uptimeSec: Math.floor(process.uptime()) });
+  }
+
   // API: Shelve Pagination (v3/getShelveData with real releaseTime!)
   if (pathname === "/api/shelve") {
     const kind = parsed.query.kind === "series" ? "series" : "movies";
@@ -673,8 +713,8 @@ const server = http.createServer((req, res) => {
       { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
       { id: "__ARGENTINA__", name: "Argentina" },
       { id: "__SUDAMERICA__", name: "Sudamérica" },
-      { id: "__LOCAL_CAT__:Plex TV", name: "Plex TV (Gratis HD)" },
-      { id: "__LOCAL_CAT__:Samsung TV Plus", name: "Samsung TV Plus (Gratis HD)" },
+      { id: "__LOCAL_CAT__:LG Channels AR", name: "LG Channels Argentina (HD)" },
+      { id: "__LOCAL_CAT__:LG Channels LATAM", name: "LG Channels LATAM (HD)" },
       { id: "__LOCAL_CAT__:Uruguay", name: "Uruguay" },
       { id: "__LOCAL_CAT__:Chile", name: "Chile" },
       { id: "__LOCAL_CAT__:Colombia", name: "Colombia" },
@@ -865,7 +905,7 @@ const server = http.createServer((req, res) => {
       return sendJson(res, 200, { channels: localArg });
     }
     if (rawCol === "__SUDAMERICA__") {
-      const saSet = new Set(["argentina", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
+      const saSet = new Set(["argentina", "lg channels ar", "uruguay", "chile", "paraguay", "bolivia", "perú", "peru", "ecuador", "colombia", "venezuela"]);
       return sendJson(res, 200, {
         channels: livePool.filter(c => saSet.has(String(c.category || "").toLowerCase()))
       });

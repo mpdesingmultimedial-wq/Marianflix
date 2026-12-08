@@ -795,6 +795,233 @@ function fetchManifestOnce(targetUrl, customHeaders, timeoutMs = 7000, redirects
   });
 }
 
+const UPCOMING_CACHE_TTL_MS = 30 * 60 * 1000;
+let upcomingCache = { at: 0, payload: null };
+
+function fetchExternalJson(targetUrl, timeoutMs = 8000, depth = 0) {
+  return new Promise((resolve) => {
+    if (depth > 3) return resolve(null);
+    let p;
+    try { p = new URL(targetUrl); } catch (_) { return resolve(null); }
+    const mod = p.protocol === "https:" ? https : http;
+    const req = mod.request({
+      hostname: p.hostname,
+      port: p.port || (p.protocol === "https:" ? 443 : 80),
+      path: p.pathname + p.search,
+      method: "GET",
+      agent: p.protocol === "https:" ? httpsKeepAliveAgent : httpKeepAliveAgent,
+      headers: { "User-Agent": "Marianflix/2.0", "Accept": "application/json" }
+    }, (r) => {
+      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) {
+        r.resume();
+        let nextUrl = "";
+        try { nextUrl = new URL(r.headers.location, targetUrl).href; } catch (_) { return resolve(null); }
+        return fetchExternalJson(nextUrl, timeoutMs, depth + 1).then(resolve);
+      }
+      const chunks = [];
+      r.on("data", (c) => chunks.push(c));
+      r.on("end", () => {
+        if (r.statusCode < 200 || r.statusCode >= 300) return resolve(null);
+        try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8"))); } catch (_) { resolve(null); }
+      });
+    });
+    req.setTimeout(timeoutMs, () => { try { req.destroy(); } catch (_) {} resolve(null); });
+    req.on("error", () => resolve(null));
+    req.end();
+  });
+}
+
+function formatEsDateLabel(isoDate, todayStr) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) return "Próximamente";
+  const clean = isoDate.slice(0, 10);
+  const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  const parts = clean.split("-");
+  const yr = parts[0];
+  const mo = months[(parseInt(parts[1], 10) || 1) - 1] || parts[1];
+  const day = parseInt(parts[2], 10) || 1;
+  const dTarget = Date.parse(clean + "T00:00:00Z");
+  const dToday = Date.parse(todayStr + "T00:00:00Z");
+  const diffDays = Math.round((dTarget - dToday) / 86400000);
+  if (diffDays === 0) return `Hoy • ${day} ${mo}`;
+  if (diffDays === 1) return `Mañana • ${day} ${mo}`;
+  if (diffDays > 1 && diffDays <= 30) return `En ${diffDays} días • ${day} ${mo}`;
+  if (diffDays < 0 && diffDays >= -30) return `Recién llegado • ${day} ${mo}`;
+  return `${day} ${mo} ${yr}`;
+}
+
+function normUpcomingTitle(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+async function buildUpcomingPayload() {
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  const yearNow = now.getUTCFullYear();
+  const cutoffRecent = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10);
+
+  // Build catalog index for cross-matching ("availableInCatalog")
+  const catalogIndex = new Map();
+  const portalRecent = [];
+  const collectCatalogItems = (list, defaultKind) => {
+    (Array.isArray(list) ? list : []).forEach((it) => {
+      if (!it || !it.id || !it.title) return;
+      const key = normUpcomingTitle(it.title);
+      if (key && !catalogIndex.has(key)) {
+        catalogIndex.set(key, {
+          id: String(it.id),
+          kind: it.kind || defaultKind || "movie"
+        });
+      }
+      const rel = String(it.releaseDate || "").slice(0, 10);
+      if (rel && rel >= cutoffRecent) {
+        portalRecent.push({
+          id: "cat_" + String(it.id),
+          title: String(it.title),
+          kind: (it.kind === "series" || it.kind === "serie") ? "series" : "movie",
+          releaseDate: rel,
+          dateLabel: formatEsDateLabel(rel, todayStr),
+          platform: "En Marianflix",
+          synopsis: String(it.synopsis || ""),
+          poster: String(it.poster || ""),
+          backdrop: String(it.backdrop || it.poster || ""),
+          genres: Array.isArray(it.genres) ? it.genres.slice(0, 4) : [],
+          score: String(it.score || ""),
+          availableInCatalog: true,
+          catalogId: String(it.id)
+        });
+      }
+    });
+  };
+
+  const tvDates = [];
+  for (let d = 0; d < 7; d++) {
+    tvDates.push(new Date(now.getTime() + d * 86400000).toISOString().slice(0, 10));
+  }
+
+  const tasks = [
+    fetchExternalJson(`https://cinemeta-catalogs.strem.io/year/catalog/movie/year/genre=${yearNow}.json`),
+    fetchExternalJson(`https://cinemeta-catalogs.strem.io/year/catalog/series/year/genre=${yearNow}.json`),
+    fetchExternalJson(`https://cinemeta-catalogs.strem.io/year/catalog/movie/year/genre=${yearNow + 1}.json`),
+    fetchExternalJson(`https://cinemeta-catalogs.strem.io/year/catalog/series/year/genre=${yearNow + 1}.json`),
+    ...tvDates.map((dt) => fetchExternalJson(`https://api.tvmaze.com/schedule/web?date=${dt}`, 6000))
+  ];
+  if (magis.session && magis.session.ready) {
+    tasks.push(fetchShelve(SHELF_IDS.movies["2026"] || 76264, 1, 100, "movie", "2026"));
+    tasks.push(fetchShelve(SHELF_IDS.series["2026"] || 76237, 1, 100, "series", "2026"));
+  }
+
+  const resAll = await Promise.all(tasks);
+  const cmMovie1 = resAll[0];
+  const cmSeries1 = resAll[1];
+  const cmMovie2 = resAll[2];
+  const cmSeries2 = resAll[3];
+  const tvResults = resAll.slice(4, 4 + tvDates.length);
+  const shelveRes = resAll.slice(4 + tvDates.length);
+
+  shelveRes.forEach((sr, idx) => {
+    if (sr && Array.isArray(sr.items)) collectCatalogItems(sr.items, idx === 0 ? "movie" : "series");
+  });
+
+  const merged = new Map();
+  const upsert = (item) => {
+    if (!item || !item.title || !item.poster) return;
+    const key = normUpcomingTitle(item.title) + "|" + item.kind;
+    const catHit = catalogIndex.get(normUpcomingTitle(item.title));
+    if (catHit) {
+      item.availableInCatalog = true;
+      item.catalogId = catHit.id;
+    }
+    const prev = merged.get(key);
+    if (!prev || (!prev.availableInCatalog && item.availableInCatalog) || (!prev.releaseDate && item.releaseDate)) {
+      merged.set(key, item);
+    }
+  };
+
+  portalRecent.forEach(upsert);
+
+  const handleCinemeta = (data, kind) => {
+    const metas = (data && Array.isArray(data.metas)) ? data.metas : [];
+    metas.forEach((m) => {
+      if (!m || !m.name || !m.poster) return;
+      const rel = m.released ? String(m.released).slice(0, 10) : "";
+      const isFutureOrTba = !rel || rel >= todayStr;
+      const isRecent = rel && rel >= cutoffRecent;
+      if (!isFutureOrTba && !isRecent) return;
+      upsert({
+        id: String(m.id || ("cm_" + normUpcomingTitle(m.name))),
+        title: String(m.name),
+        kind,
+        releaseDate: rel,
+        dateLabel: formatEsDateLabel(rel, todayStr),
+        platform: isFutureOrTba ? (rel ? "Próximo Estreno" : "Próximamente") : "Estreno Reciente",
+        synopsis: String(m.description || ""),
+        poster: String(m.poster || ""),
+        backdrop: String(m.background || m.poster || ""),
+        genres: Array.isArray(m.genres) ? m.genres.slice(0, 4) : [],
+        score: m.imdbRating ? String(m.imdbRating) : "",
+        availableInCatalog: false,
+        catalogId: ""
+      });
+    });
+  };
+  handleCinemeta(cmMovie1, "movie");
+  handleCinemeta(cmMovie2, "movie");
+  handleCinemeta(cmSeries1, "series");
+  handleCinemeta(cmSeries2, "series");
+
+  const allowedChannels = /netflix|disney|apple|prime|amazon|max|hbo|hulu|paramount|peacock|fx|crunchyroll|bbc|movistar|vix|starz|showtime/i;
+  tvResults.forEach((arr) => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach((ep) => {
+      const sh = ep && ep._embedded && ep._embedded.show;
+      if (!sh || !sh.name) return;
+      const lang = String(sh.language || "");
+      if (lang && !/english|spanish|portuguese|japanese|korean/i.test(lang)) return;
+      const net = (sh.webChannel && sh.webChannel.name) || (sh.network && sh.network.name) || "";
+      if (!net || !allowedChannels.test(net)) return;
+      const img = sh.image && (sh.image.original || sh.image.medium);
+      if (!img) return;
+      const rel = String(ep.airdate || "").slice(0, 10);
+      const summary = String(sh.summary || "").replace(/<[^>]+>/g, "").trim();
+      const sTag = (ep.season && ep.number) ? `T${ep.season} E${ep.number}` : "";
+      upsert({
+        id: "tvm_" + String(sh.id),
+        title: String(sh.name),
+        kind: "series",
+        releaseDate: rel,
+        dateLabel: formatEsDateLabel(rel, todayStr) + (sTag ? ` • ${sTag}` : ""),
+        platform: net,
+        synopsis: summary,
+        poster: String(img).replace(/^http:/i, "https:"),
+        backdrop: String(img).replace(/^http:/i, "https:"),
+        genres: Array.isArray(sh.genres) ? sh.genres.slice(0, 4) : [],
+        score: (sh.rating && sh.rating.average) ? String(sh.rating.average) : "",
+        availableInCatalog: false,
+        catalogId: ""
+      });
+    });
+  });
+
+  // Sort: dated future (soonest first), then dated recent (newest first), then TBA
+  const list = Array.from(merged.values()).sort((a, b) => {
+    const aFut = a.releaseDate && a.releaseDate >= todayStr;
+    const bFut = b.releaseDate && b.releaseDate >= todayStr;
+    if (aFut && !bFut) return -1;
+    if (!aFut && bFut) return 1;
+    if (aFut && bFut) return a.releaseDate.localeCompare(b.releaseDate);
+    if (a.releaseDate && !b.releaseDate) return -1;
+    if (!a.releaseDate && b.releaseDate) return 1;
+    if (a.releaseDate && b.releaseDate) return b.releaseDate.localeCompare(a.releaseDate);
+    return (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0);
+  });
+
+  return { updatedAt: Date.now(), today: todayStr, items: list.slice(0, 90) };
+}
+
 const server = http.createServer((req, res) => {
   const parsed = url.parse(req.url, true);
   const pathname = parsed.pathname || "/";
@@ -808,6 +1035,22 @@ const server = http.createServer((req, res) => {
       "Access-Control-Allow-Headers": "*"
     });
     return res.end();
+  }
+
+  // API: Upcoming Movies & Series Releases (Cinemeta + TVMaze + Portal 2026)
+  if (pathname === "/api/upcoming") {
+    const nowMs = Date.now();
+    if (upcomingCache.payload && (nowMs - upcomingCache.at) < UPCOMING_CACHE_TTL_MS) {
+      return sendJson(res, 200, upcomingCache.payload);
+    }
+    return buildUpcomingPayload()
+      .then((payload) => {
+        if (payload && Array.isArray(payload.items) && payload.items.length) {
+          upcomingCache = { at: Date.now(), payload };
+        }
+        sendJson(res, 200, payload);
+      })
+      .catch((e) => sendJson(res, 500, { error: (e && e.message) || "Error cargando próximos estrenos", items: [] }));
   }
 
   // Healthcheck for Render & 24/7 uptime monitors

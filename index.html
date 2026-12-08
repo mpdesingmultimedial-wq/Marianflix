@@ -1287,6 +1287,167 @@
     .ld-num { color: #00e5b4; font-weight: 900; font-size: 12px; min-width: 30px; }
     .live-drawer-item.focused .ld-num { color: #041411; }
     .ld-sub { color: #8ea2b5; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Modern Glassmorphism & Upcoming Releases ("Próximos Estrenos") */
+    .app-main {
+      background:
+        radial-gradient(circle at 14% 8%, rgba(56, 130, 246, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(229, 9, 20, 0.14) 0%, transparent 38%),
+        linear-gradient(180deg, #060913 0%, #0e172e 52%, #070b16 100%) !important;
+    }
+    .nav-rail {
+      background: rgba(8, 15, 30, 0.78) !important;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    .mobile-bottom-nav {
+      background: rgba(9, 15, 30, 0.84) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+    .hero-top-bar {
+      background: rgba(10, 17, 34, 0.56);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .pill, .flow-pill, .btn-info-netflix {
+      background: rgba(18, 30, 54, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .detail-box, .track-panel, .flow-preview-card, .live-drawer-cats, .live-drawer-chans {
+      background: rgba(13, 21, 40, 0.84) !important;
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    .flow-row, .ep-row {
+      background: rgba(16, 26, 46, 0.66);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .shelf-link {
+      color: #8ceaff;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(140, 234, 255, 0.1);
+      border: 1px solid rgba(140, 234, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .shelf-link:hover { background: rgba(140, 234, 255, 0.22); }
+    .upcoming-glass-hdr {
+      background: rgba(16, 26, 48, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .upcoming-hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 255px;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+    }
+    .upcoming-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(8, 13, 26, 0.94) 0%, rgba(8, 13, 26, 0.72) 55%, rgba(8, 13, 26, 0.28) 100%),
+        linear-gradient(180deg, rgba(8, 13, 26, 0.2) 0%, rgba(8, 13, 26, 0.94) 100%);
+    }
+    .upcoming-hero-body {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .upcoming-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 599px) {
+      .upcoming-grid { grid-template-columns: 1fr; }
+    }
+    .upcoming-card {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(16, 25, 46, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      cursor: pointer;
+    }
+    .upcoming-card:hover {
+      transform: translateY(-2px);
+      border-color: #8ceaff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 14px rgba(140, 234, 255, 0.2);
+    }
+    .upcoming-poster {
+      width: 88px;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #141e34;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .upcoming-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      background: rgba(229, 9, 20, 0.88);
+      white-space: nowrap;
+    }
+    .upcoming-badge.avail { background: rgba(22, 163, 74, 0.9); }
+    .upcoming-plat {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #8ceaff;
+      background: rgba(20, 35, 60, 0.65);
+      border: 1px solid rgba(140, 234, 255, 0.3);
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -1309,6 +1470,10 @@
       <button class="rail-item" data-sec="series" onclick="switchSection('series')">
         <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
         <span>Series</span>
+      </button>
+      <button class="rail-item" data-sec="upcoming" onclick="switchSection('upcoming')">
+        <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
+        <span>Estrenos</span>
       </button>
       <button class="rail-item" data-sec="search" onclick="switchSection('search')">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -1345,6 +1510,10 @@
     <button class="mob-tab" data-sec="series" onclick="switchSection('series')">
       <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
       <span>Series</span>
+    </button>
+    <button class="mob-tab" data-sec="upcoming" onclick="switchSection('upcoming')">
+      <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
+      <span>Estrenos</span>
     </button>
     <button class="mob-tab" data-sec="search" onclick="switchSection('search')">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -1527,7 +1696,10 @@
       customM3uUrl: "",
       sessionStatus: { ready: false, lastError: "" },
       activeDetail: null,
-      adultUnlocked: false
+      adultUnlocked: false,
+      upcomingItems: [],
+      upcomingFilter: "all",
+      upcomingLoading: false
     };
 
     // Quality Preference & Parental Control (+18) Helpers
@@ -2037,6 +2209,9 @@
       if (sec === "live" && (!state.liveLoadedFromApi || state.liveChannels.length === 0)) {
         loadLiveCategory(state.selectedLiveCat);
       }
+      if (sec === "upcoming" && state.upcomingItems.length === 0) {
+        loadUpcoming();
+      }
       render();
       if (sec === "search") {
         setTimeout(() => {
@@ -2202,19 +2377,24 @@
     }
 
     const WEB_HOME_HUBS = [
-      { id: "all", title: "Estrenos", sub: "Lo nuevo", emoji: "🔥", bg: "linear-gradient(135deg,#2b1018,#7a0d18)" },
-      { id: "series", title: "Series Top", sub: "Maratón", emoji: "📺", bg: "linear-gradient(135deg,#0e1d3b,#1a4680)" },
-      { id: "genre:Acción", title: "Acción", sub: "Adrenalina", emoji: "💥", bg: "linear-gradient(135deg,#2a180d,#7b3510)" },
-      { id: "genre:Comedia", title: "Comedia", sub: "Risas", emoji: "😂", bg: "linear-gradient(135deg,#1e220d,#5d6b14)" },
-      { id: "genre:Familia", title: "Familia", sub: "Disney & Kids", emoji: "✨", bg: "linear-gradient(135deg,#0d283a,#13688a)" },
-      { id: "genre:Ciencia ficción", title: "Sci-Fi", sub: "Mundos", emoji: "🚀", bg: "linear-gradient(135deg,#1d1038,#4f228c)" },
-      { id: "genre:Terror", title: "Terror", sub: "Suspenso", emoji: "👻", bg: "linear-gradient(135deg,#1f0e1f,#59143a)" },
-      { id: "live", title: "TV en Vivo", sub: "Guía HD", emoji: "📡", bg: "linear-gradient(135deg,#092a25,#0c6858)" }
+      { id: "upcoming", title: "Próximos", sub: "Calendario", emoji: "📅", bg: "linear-gradient(135deg,rgba(25,22,69,0.85),rgba(83,24,74,0.9))" },
+      { id: "all", title: "Estrenos", sub: "Lo nuevo", emoji: "🔥", bg: "linear-gradient(135deg,rgba(43,16,24,0.85),rgba(122,13,24,0.9))" },
+      { id: "series", title: "Series Top", sub: "Maratón", emoji: "📺", bg: "linear-gradient(135deg,rgba(14,29,59,0.85),rgba(26,70,128,0.9))" },
+      { id: "genre:Acción", title: "Acción", sub: "Adrenalina", emoji: "💥", bg: "linear-gradient(135deg,rgba(42,24,13,0.85),rgba(123,53,16,0.9))" },
+      { id: "genre:Comedia", title: "Comedia", sub: "Risas", emoji: "😂", bg: "linear-gradient(135deg,rgba(30,34,13,0.85),rgba(93,107,20,0.9))" },
+      { id: "genre:Familia", title: "Familia", sub: "Disney & Kids", emoji: "✨", bg: "linear-gradient(135deg,rgba(13,40,58,0.85),rgba(19,104,138,0.9))" },
+      { id: "genre:Ciencia ficción", title: "Sci-Fi", sub: "Mundos", emoji: "🚀", bg: "linear-gradient(135deg,rgba(29,16,56,0.85),rgba(79,34,140,0.9))" },
+      { id: "genre:Terror", title: "Terror", sub: "Suspenso", emoji: "👻", bg: "linear-gradient(135deg,rgba(31,14,31,0.85),rgba(89,20,58,0.9))" },
+      { id: "live", title: "TV en Vivo", sub: "Guía HD", emoji: "📡", bg: "linear-gradient(135deg,rgba(9,42,37,0.85),rgba(12,104,88,0.9))" }
     ];
 
     function onClickDisneyHub(hubId) {
       if (hubId === "live") {
-        setSection("live");
+        switchSection("live");
+        return;
+      }
+      if (hubId === "upcoming") {
+        switchSection("upcoming");
         return;
       }
       state.homeFilter = (state.homeFilter === hubId && hubId !== "all") ? "all" : hubId;
@@ -2299,6 +2479,7 @@
               <button class="pill ${state.homeFilter==='all'?'active':''}" onclick="state.homeFilter='all';render();">Inicio</button>
               <button class="pill ${state.homeFilter==='series'?'active':''}" onclick="state.homeFilter='series';render();">Series</button>
               <button class="pill ${state.homeFilter==='movies'?'active':''}" onclick="state.homeFilter='movies';render();">Películas</button>
+              <button class="pill" onclick="switchSection('upcoming')">📅 Próximos</button>
               <button class="pill ${state.homeFilter==='favs'?'active':''}" onclick="state.homeFilter='favs';render();">Mi Lista ★</button>
             </div>
           </div>
@@ -2356,14 +2537,20 @@
         </div>
       ` : "";
 
-      const shelvesHtml = shelves.map(([title, items]) => `
+      const shelvesHtml = shelves.map(([title, items]) => {
+        const secJump = /pel[ií]culas/i.test(title) ? "movies" : (/series/i.test(title) ? "series" : (/estrenos/i.test(title) ? "upcoming" : ""));
+        return `
         <div>
-          <div class="shelf-title">${escapeHtml(title)}</div>
+          <div class="shelf-head">
+            <div class="shelf-title" style="margin-bottom:0;">${escapeHtml(title)}</div>
+            ${secJump ? `<button class="shelf-link" onclick="switchSection('${secJump}')">Ver todo ›</button>` : ""}
+          </div>
           <div class="shelf-scroller">
             ${items.map(it => renderPosterCard(it)).join("")}
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       const hubsHtml = `
         <div class="disney-hub-row">
@@ -3309,6 +3496,213 @@
       `;
     }
 
+    function getUpcomingReminders() {
+      try { return JSON.parse(localStorage.getItem("mf_web_upcoming_rem") || "[]"); } catch (_) { return []; }
+    }
+    function toggleUpcomingReminder(id, ev) {
+      if (ev) ev.stopPropagation();
+      const key = String(id || "");
+      if (!key) return;
+      const list = getUpcomingReminders();
+      const idx = list.indexOf(key);
+      if (idx >= 0) list.splice(idx, 1); else list.push(key);
+      localStorage.setItem("mf_web_upcoming_rem", JSON.stringify(list));
+      render();
+    }
+    function jumpToUpcomingSearch(title, ev) {
+      if (ev) ev.stopPropagation();
+      switchSection("search");
+      onGlobalSearch(String(title || ""));
+    }
+    function formatWebDateLabel(iso, todayStr) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "Próximamente";
+      const clean = iso.slice(0, 10);
+      const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+      const parts = clean.split("-");
+      const mo = months[(parseInt(parts[1], 10) || 1) - 1] || parts[1];
+      const day = parseInt(parts[2], 10) || 1;
+      const diff = Math.round((Date.parse(clean + "T00:00:00Z") - Date.parse(todayStr + "T00:00:00Z")) / 86400000);
+      if (diff === 0) return `Hoy • ${day} ${mo}`;
+      if (diff === 1) return `Mañana • ${day} ${mo}`;
+      if (diff > 1 && diff <= 30) return `En ${diff} días • ${day} ${mo}`;
+      if (diff < 0 && diff >= -30) return `Recién llegado • ${day} ${mo}`;
+      return `${day} ${mo} ${parts[0]}`;
+    }
+    async function loadUpcoming(forceRefresh = false) {
+      if (state.upcomingLoading && !forceRefresh) return;
+      state.upcomingLoading = true;
+      render();
+      let items = [];
+      try {
+        const data = await apiGet("/api/upcoming", 10000);
+        if (data && Array.isArray(data.items) && data.items.length) {
+          items = data.items;
+        }
+      } catch (_) {}
+
+      // Client-side direct fallback (Cinemeta + TVMaze + local newest catalog) for GitHub Pages / offline Render
+      if (!items.length) {
+        const now = new Date();
+        const todayStr = now.toISOString().slice(0, 10);
+        const yearNow = now.getUTCFullYear();
+        const cutoffRecent = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10);
+        const normT = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+        const catMap = new Map();
+        [...state.featured, ...state.movies, ...state.series].forEach(it => {
+          if (it && it.id && it.title) catMap.set(normT(it.title), it.id);
+        });
+        const merged = new Map();
+        const upsert = (obj) => {
+          if (!obj || !obj.title || !obj.poster) return;
+          const k = normT(obj.title) + "|" + obj.kind;
+          const hit = catMap.get(normT(obj.title));
+          if (hit) { obj.availableInCatalog = true; obj.catalogId = hit; }
+          if (!merged.has(k)) merged.set(k, obj);
+        };
+        try {
+          const [cmM, cmS] = await Promise.all([
+            fetch(`https://cinemeta-catalogs.strem.io/year/catalog/movie/year/genre=${yearNow}.json`).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetch(`https://cinemeta-catalogs.strem.io/year/catalog/series/year/genre=${yearNow}.json`).then(r => r.ok ? r.json() : null).catch(() => null)
+          ]);
+          [["movie", cmM], ["series", cmS]].forEach(([knd, data]) => {
+            ((data && data.metas) || []).forEach(m => {
+              if (!m || !m.name || !m.poster) return;
+              const rel = m.released ? String(m.released).slice(0, 10) : "";
+              const isFut = !rel || rel >= todayStr;
+              if (!isFut && rel < cutoffRecent) return;
+              upsert({
+                id: String(m.id || ("cm_" + normT(m.name))),
+                title: String(m.name),
+                kind: knd,
+                releaseDate: rel,
+                dateLabel: formatWebDateLabel(rel, todayStr),
+                platform: isFut ? (rel ? "Próximo Estreno" : "Próximamente") : "Estreno Reciente",
+                synopsis: String(m.description || ""),
+                poster: String(m.poster),
+                backdrop: String(m.background || m.poster),
+                genres: Array.isArray(m.genres) ? m.genres.slice(0, 4) : [],
+                score: m.imdbRating ? String(m.imdbRating) : "",
+                availableInCatalog: false,
+                catalogId: ""
+              });
+            });
+          });
+        } catch (_) {}
+        [...state.movies, ...state.series]
+          .sort((a, b) => String(b.releaseDate || b.year || "").localeCompare(String(a.releaseDate || a.year || "")))
+          .slice(0, 18)
+          .forEach(it => upsert({
+            id: "cat_" + it.id,
+            title: it.title,
+            kind: it.kind || "movie",
+            releaseDate: it.releaseDate || it.year || "",
+            dateLabel: formatWebDateLabel(it.releaseDate || "", todayStr),
+            platform: "En Marianflix",
+            synopsis: it.synopsis || "",
+            poster: it.poster || "",
+            backdrop: it.backdrop || it.poster || "",
+            genres: (it.genres || []).slice(0, 4),
+            score: it.score || "",
+            availableInCatalog: true,
+            catalogId: it.id
+          }));
+        items = Array.from(merged.values());
+      }
+      state.upcomingItems = items;
+      state.upcomingLoading = false;
+      render();
+    }
+    function renderUpcoming() {
+      const remList = getUpcomingReminders();
+      const all = state.upcomingItems || [];
+      const f = state.upcomingFilter || "all";
+      const filtered = all.filter(it => {
+        if (f === "soon") return !it.availableInCatalog && !String(it.dateLabel || "").startsWith("Recién");
+        if (f === "movie") return it.kind !== "series";
+        if (f === "series") return it.kind === "series";
+        if (f === "recent") return !!it.availableInCatalog || String(it.dateLabel || "").startsWith("Recién");
+        if (f === "rem") return remList.includes(String(it.id));
+        return true;
+      });
+      const hero = filtered[0] || null;
+      const cards = hero ? filtered.slice(1) : filtered;
+      const heroHtml = hero ? `
+        <div class="upcoming-hero" style="background-image:url('${escapeHtml(hero.backdrop || hero.poster)}')">
+          <div class="upcoming-hero-body">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="upcoming-badge ${hero.availableInCatalog ? 'avail' : ''}">${hero.availableInCatalog ? '✓ YA DISPONIBLE' : '📅 ' + escapeHtml(hero.dateLabel)}</span>
+              ${hero.platform ? `<span class="upcoming-plat">${escapeHtml(hero.platform)}</span>` : ""}
+              <span style="font-size:11px;font-weight:800;color:#cbd6e6;">${hero.kind === "series" ? "SERIE" : "PELÍCULA"}</span>
+            </div>
+            <h2 style="font-size:28px;font-weight:900;color:#fff;line-height:1.15;">${escapeHtml(hero.title)}</h2>
+            ${hero.synopsis ? `<p style="font-size:13px;color:#d2dceb;line-height:1.45;">${escapeHtml(hero.synopsis.slice(0, 200))}</p>` : ""}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+              ${hero.availableInCatalog && hero.catalogId
+                ? `<button class="btn-play-netflix" onclick="openDetail('${escapeHtml(hero.catalogId)}')">▶ Ver ahora</button>`
+                : `<button class="pill ${remList.includes(String(hero.id)) ? 'active' : ''}" onclick="toggleUpcomingReminder('${escapeHtml(hero.id)}', event)">${remList.includes(String(hero.id)) ? '✓ Recordatorio' : '🔔 Recordarme'}</button>
+                   <button class="btn-info-netflix" onclick="jumpToUpcomingSearch('${escapeHtml(hero.title)}', event)">🔍 Buscar en catálogo</button>`}
+            </div>
+          </div>
+        </div>
+      ` : "";
+      return `
+        <div class="browser-page">
+          <div class="upcoming-glass-hdr">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="upcoming-badge">PRÓXIMOS</span>
+                  <h1 class="page-title" style="font-size:22px;">Calendario de Estrenos (${filtered.length})</h1>
+                </div>
+                <div style="font-size:12px;color:#b5c4d8;margin-top:2px;">Próximos lanzamientos de cine, series de plataformas y recién llegados</div>
+              </div>
+              <button class="pill" onclick="loadUpcoming(true)">↻ Actualizar</button>
+            </div>
+            <div class="pills-row" style="margin-bottom:0;padding-bottom:0;">
+              <button class="pill ${f==='all'?'active':''}" onclick="state.upcomingFilter='all';render();">Todo (${all.length})</button>
+              <button class="pill ${f==='soon'?'active':''}" onclick="state.upcomingFilter='soon';render();">📅 Próximos</button>
+              <button class="pill ${f==='movie'?'active':''}" onclick="state.upcomingFilter='movie';render();">🎬 Películas</button>
+              <button class="pill ${f==='series'?'active':''}" onclick="state.upcomingFilter='series';render();">📺 Series</button>
+              <button class="pill ${f==='recent'?'active':''}" onclick="state.upcomingFilter='recent';render();">🔥 En Catálogo</button>
+              <button class="pill ${f==='rem'?'active':''}" onclick="state.upcomingFilter='rem';render();">🔔 Recordatorios (${remList.length})</button>
+            </div>
+          </div>
+          ${state.upcomingLoading && !all.length
+            ? `<div style="padding:48px;text-align:center;color:#8ceaff;font-weight:700;">Cargando próximos estrenos de cine y series...</div>`
+            : filtered.length === 0
+              ? `<div style="padding:48px;text-align:center;color:#9aa8b8;">No hay estrenos para este filtro.</div>`
+              : `${heroHtml}
+                 <div class="upcoming-grid">
+                   ${cards.map(it => {
+                     const isRem = remList.includes(String(it.id));
+                     const meta = [it.platform, (it.genres || []).slice(0, 2).join(" • "), it.score && it.score !== "0" ? ("★ " + it.score) : ""].filter(Boolean).join("  •  ");
+                     return `
+                       <div class="upcoming-card" onclick="${it.availableInCatalog && it.catalogId ? `openDetail('${escapeHtml(it.catalogId)}')` : `jumpToUpcomingSearch('${escapeHtml(it.title)}', event)`}">
+                         <img class="upcoming-poster" loading="lazy" src="${escapeHtml(it.poster)}" alt="${escapeHtml(it.title)}" onerror="this.style.opacity=0.25" />
+                         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;">
+                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                             <span class="upcoming-badge ${it.availableInCatalog ? 'avail' : ''}">${it.availableInCatalog ? 'DISPONIBLE' : escapeHtml(it.dateLabel)}</span>
+                             <span class="upcoming-plat">${it.kind === 'series' ? 'SERIE' : 'PELI'}</span>
+                           </div>
+                           <div style="font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.title)}</div>
+                           ${meta ? `<div style="font-size:11px;color:#aabbd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(meta)}</div>` : ""}
+                           ${it.synopsis ? `<div style="font-size:11px;color:#c8d3e3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(it.synopsis)}</div>` : ""}
+                           <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
+                             ${it.availableInCatalog && it.catalogId
+                               ? `<button class="pill active" style="padding:4px 10px;font-size:11px;" onclick="event.stopPropagation();openDetail('${escapeHtml(it.catalogId)}')">▶ Ver ahora</button>`
+                               : `<button class="pill ${isRem ? 'active' : ''}" style="padding:4px 10px;font-size:11px;" onclick="toggleUpcomingReminder('${escapeHtml(it.id)}', event)">${isRem ? '✓ Recordar' : '🔔 Avisarme'}</button>
+                                  <button class="pill" style="padding:4px 10px;font-size:11px;" onclick="jumpToUpcomingSearch('${escapeHtml(it.title)}', event)">🔍 Buscar</button>`}
+                           </div>
+                         </div>
+                       </div>
+                     `;
+                   }).join("")}
+                 </div>`
+          }
+        </div>
+      `;
+    }
+
     function render() {
       const activeEl = document.activeElement;
       const focusId = activeEl && (activeEl.id === "searchScreenInput" || activeEl.id === "liveSearchInput") ? activeEl.id : "";
@@ -3323,6 +3717,8 @@
         root.innerHTML = renderCatalogGrid("Películas", state.movies, "movie");
       } else if (state.section === "series") {
         root.innerHTML = renderCatalogGrid("Series", state.series, "series");
+      } else if (state.section === "upcoming") {
+        root.innerHTML = renderUpcoming();
       } else if (state.section === "live") {
         root.innerHTML = renderLive();
         if (state.liveTab === 0 && state.liveChannels.length) {

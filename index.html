@@ -1288,35 +1288,314 @@
     .live-drawer-item.focused .ld-num { color: #041411; }
     .ld-sub { color: #8ea2b5; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Modern Glassmorphism & Upcoming Releases ("Próximos Estrenos") */
-    .app-main {
-      background:
-        radial-gradient(circle at 14% 8%, rgba(56, 130, 246, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 86% 18%, rgba(229, 9, 20, 0.14) 0%, transparent 38%),
-        linear-gradient(180deg, #060913 0%, #0e172e 52%, #070b16 100%) !important;
+    /* Netflix 2025 x Disney+ Aurora Shell CSS */
+    .cinema-topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 68px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 120;
+      background: linear-gradient(180deg, rgba(4, 6, 14, 0.88) 0%, rgba(4, 6, 14, 0.42) 68%, transparent 100%);
+      transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
     }
-    .nav-rail {
-      background: rgba(8, 15, 30, 0.78) !important;
+    .cinema-topbar.scrolled {
+      background: rgba(6, 10, 22, 0.86);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .nav-capsule {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: rgba(11, 18, 36, 0.72);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
-      border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #46d369;
+      box-shadow: 0 0 10px rgba(70, 211, 105, 0.7);
+      flex-shrink: 0;
+    }
+    .topbar-dot.fallback {
+      background: #8ceaff;
+      box-shadow: 0 0 10px rgba(140, 234, 255, 0.7);
+    }
+    .topbar-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(13, 21, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e4edf8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+    .topbar-icon-btn svg { width: 17px; height: 17px; fill: currentColor; }
+    .topbar-icon-btn:hover, .topbar-icon-btn.active {
+      background: rgba(140, 234, 255, 0.18);
+      border-color: #8ceaff;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(140, 234, 255, 0.28);
+    }
+    .app-main {
+      background:
+        radial-gradient(circle at 12% 6%, rgba(229, 9, 20, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 86% 12%, rgba(0, 168, 255, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 50% 60%, rgba(26, 70, 140, 0.10) 0%, transparent 60%),
+        #04060e !important;
+    }
+    .rail-item {
+      width: auto;
+      flex-direction: row;
+      padding: 7px 14px;
+      border-radius: 999px;
+      gap: 6px;
+    }
+    .rail-item svg { width: 16px; height: 16px; }
+    .rail-item span { font-size: 13px; font-weight: 600; }
+    .rail-item.active {
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.92), rgba(168, 12, 34, 0.92));
+      border-color: rgba(255, 130, 136, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(229, 9, 20, 0.42);
+    }
+    .rail-item.active::before { display: none; }
+
+    /* Cinema Full-Bleed Billboard */
+    .hero {
+      height: 56vh;
+      min-height: 500px;
+      max-height: 620px;
+      padding: 96px 36px 56px;
+    }
+    .hero::before {
+      background:
+        linear-gradient(90deg, rgba(4, 6, 14, 0.95) 0%, rgba(4, 6, 14, 0.72) 44%, rgba(4, 6, 14, 0.16) 100%),
+        linear-gradient(180deg, rgba(4, 6, 14, 0.65) 0%, rgba(4, 6, 14, 0.08) 38%, rgba(4, 6, 14, 0.85) 84%, #04060e 100%) !important;
+    }
+    .hero-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(8, 14, 28, 0.62);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s;
+    }
+    .hero-nav-arrow:hover { background: rgba(255,255,255,0.22); border-color: #8ceaff; }
+    .hero-nav-arrow.prev { right: 80px; top: auto; bottom: 56px; transform: none; }
+    .hero-nav-arrow.next { right: 32px; top: auto; bottom: 56px; transform: none; }
+
+    /* Disney+ 3D Glowing Universe Portals */
+    .disney-hub-row {
+      margin-top: -32px;
+      position: relative;
+      z-index: 8;
+      padding: 8px 36px 14px;
+      gap: 12px;
+    }
+    .disney-hub-card {
+      flex: 0 0 168px;
+      height: 88px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .disney-hub-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(140, 234, 255, 0.22), transparent 60%);
+      pointer-events: none;
+    }
+    .disney-hub-card:hover, .disney-hub-card:focus-visible {
+      transform: translateY(-4px) scale(1.04);
+      border-color: #8ceaff;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 229, 255, 0.35);
+    }
+
+    /* 16:9 Wide Continue Watching Cards */
+    .continue-card {
+      flex: 0 0 264px;
+      width: 264px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .continue-card:hover, .continue-card:focus-visible {
+      transform: scale(1.04);
+      z-index: 4;
+    }
+    .continue-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d1528;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .continue-card:hover .continue-wrap {
+      border-color: #8ceaff;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.72), 0 0 16px rgba(0, 229, 255, 0.28);
+    }
+    .continue-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .continue-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4,6,14,0.08) 0%, rgba(4,6,14,0.38) 55%, rgba(4,6,14,0.92) 100%);
+    }
+    .continue-play-orb {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -58%);
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(12, 20, 38, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .continue-meta {
+      position: absolute;
+      left: 10px; right: 10px; bottom: 10px;
+      z-index: 2;
+    }
+    .continue-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .continue-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8ceaff;
+    }
+
+    /* Netflix Sculptural Top 10 Row */
+    .top10-card {
+      flex: 0 0 218px;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .top10-card:hover { transform: scale(1.05); z-index: 5; }
+    .top10-num {
+      font-size: 116px;
+      font-weight: 900;
+      line-height: 0.78;
+      letter-spacing: -6px;
+      color: rgba(8, 13, 26, 0.92);
+      -webkit-text-stroke: 2.5px rgba(140, 234, 255, 0.72);
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+      user-select: none;
+      margin-right: -18px;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+    .top10-poster-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #10192e;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+    .top10-card:hover .top10-poster-wrap { border-color: #8ceaff; }
+
+    .browser-page, .flow-page { padding-top: 84px; }
+    .poster-wrap { border-radius: 12px; border-color: rgba(255, 255, 255, 0.16); }
+    .poster-card:hover .poster-wrap {
+      border-color: #8ceaff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 16px rgba(0, 229, 255, 0.28);
     }
     .mobile-bottom-nav {
-      background: rgba(9, 15, 30, 0.84) !important;
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
-      border-top-left-radius: 16px;
-      border-top-right-radius: 16px;
+      margin: 0 10px 8px;
+      border-radius: 22px;
+      width: calc(100% - 20px);
+      background: rgba(9, 15, 32, 0.88) !important;
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
     }
-    .hero-top-bar {
-      background: rgba(10, 17, 34, 0.56);
-      backdrop-filter: blur(14px) saturate(140%);
-      -webkit-backdrop-filter: blur(14px) saturate(140%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    @media (max-width: 639px) {
+      .cinema-topbar { padding: 0 14px; height: 58px; }
+      .nav-capsule { display: none; }
+      .hide-sm { display: none; }
+      .topbar-icon-btn { padding: 7px 9px; }
+      .app-main { height: calc(100vh - 68px); padding-bottom: 12px; }
+      .hero { height: 430px; min-height: 390px; padding: 72px 14px 44px; }
+      .hero-nav-arrow { display: none; }
+      .disney-hub-row { margin-top: -22px; padding: 6px 14px 10px; }
+      .disney-hub-card { flex: 0 0 132px; height: 74px; }
+      .rows-container { padding: 8px 14px 28px; }
+      .browser-page, .flow-page { padding: 68px 12px 24px; }
+      .continue-card { flex: 0 0 212px; width: 212px; }
+      .top10-card { flex: 0 0 176px; }
+      .top10-num { font-size: 86px; margin-right: -14px; }
+      .mobile-bottom-nav { display: flex; }
     }
     .pill, .flow-pill, .btn-info-netflix {
-      background: rgba(18, 30, 54, 0.58);
+      background: rgba(18, 30, 54, 0.62);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -1452,48 +1731,59 @@
 </head>
 <body>
 
-  <!-- Exact APK Shell: Left NavRail (>=600px) + Main Content -->
+  <!-- Modern Netflix 2025 x Disney+ Aurora Shell: Floating Top Capsule Bar + Full-Bleed App Container -->
   <div class="app-shell">
-    <aside class="nav-rail" aria-label="Navegación principal">
-      <button class="rail-item active" data-sec="home" onclick="switchSection('home')">
-        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-        <span>Inicio</span>
-      </button>
-      <button class="rail-item" data-sec="live" onclick="switchSection('live')">
-        <svg viewBox="0 0 24 24"><path d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .89-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.11-.9-2-2-2zm0 14H3V8h18v12zM9 10v8l7-4z"/></svg>
-        <span>TV</span>
-      </button>
-      <button class="rail-item" data-sec="movies" onclick="switchSection('movies')">
-        <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
-        <span>Películas</span>
-      </button>
-      <button class="rail-item" data-sec="series" onclick="switchSection('series')">
-        <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-        <span>Series</span>
-      </button>
-      <button class="rail-item" data-sec="upcoming" onclick="switchSection('upcoming')">
-        <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
-        <span>Estrenos</span>
-      </button>
-      <button class="rail-item" data-sec="search" onclick="switchSection('search')">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <span>Buscar</span>
-      </button>
-      <button class="rail-item" data-sec="favs" onclick="switchSection('favs')">
-        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <span>Favoritos</span>
-      </button>
-      <button class="rail-item" data-sec="settings" onclick="switchSection('settings')">
-        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-        <span>Ajustes</span>
-      </button>
-    </aside>
+    <header class="cinema-topbar" id="cinemaTopbar">
+      <div class="brand" onclick="state.homeFilter='all';switchSection('home');">
+        <span class="brand-m">M</span>
+        <span class="brand-text">MARIANFLIX</span>
+      </div>
+
+      <nav class="nav-capsule" aria-label="Navegación principal">
+        <button class="rail-item active" data-sec="home" onclick="switchSection('home')">
+          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Inicio</span>
+        </button>
+        <button class="rail-item" data-sec="live" onclick="switchSection('live')">
+          <svg viewBox="0 0 24 24"><path d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .89-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.11-.9-2-2-2zm0 14H3V8h18v12zM9 10v8l7-4z"/></svg>
+          <span>TV en Vivo</span>
+        </button>
+        <button class="rail-item" data-sec="movies" onclick="switchSection('movies')">
+          <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+          <span>Películas</span>
+        </button>
+        <button class="rail-item" data-sec="series" onclick="switchSection('series')">
+          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+          <span>Series</span>
+        </button>
+        <button class="rail-item" data-sec="upcoming" onclick="switchSection('upcoming')">
+          <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
+          <span>Estrenos</span>
+        </button>
+        <button class="rail-item" data-sec="favs" onclick="switchSection('favs')">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Mi Lista</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="topbarConnDot" class="topbar-dot" title="Estado del catálogo VOD"></span>
+        <button class="topbar-icon-btn" data-sec="search" onclick="switchSection('search')" title="Buscar">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <span class="hide-sm">Buscar</span>
+        </button>
+        <button class="topbar-icon-btn" data-sec="settings" onclick="switchSection('settings')" title="Ajustes">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <span class="hide-sm">Ajustes</span>
+        </button>
+      </div>
+    </header>
 
     <!-- Main Content Container -->
-    <main id="appRoot" class="app-main"></main>
+    <main id="appRoot" class="app-main" onscroll="const tb=document.getElementById('cinemaTopbar');if(tb)tb.classList.toggle('scrolled',this.scrollTop>24);"></main>
   </div>
 
-  <!-- Mobile Bottom Navigation (<600px, Exact APK BottomNavBar) -->
+  <!-- Mobile Bottom Glass Dock (<640px) -->
   <nav class="mobile-bottom-nav">
     <button class="mob-tab active" data-sec="home" onclick="switchSection('home')">
       <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
@@ -1515,17 +1805,9 @@
       <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
       <span>Estrenos</span>
     </button>
-    <button class="mob-tab" data-sec="search" onclick="switchSection('search')">
-      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      <span>Buscar</span>
-    </button>
     <button class="mob-tab" data-sec="favs" onclick="switchSection('favs')">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <span>Favs</span>
-    </button>
-    <button class="mob-tab" data-sec="settings" onclick="switchSection('settings')">
-      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-      <span>Ajustes</span>
+      <span>Mi Lista</span>
     </button>
   </nav>
 
@@ -1699,8 +1981,26 @@
       adultUnlocked: false,
       upcomingItems: [],
       upcomingFilter: "all",
-      upcomingLoading: false
+      upcomingLoading: false,
+      cloudSuspended: false
     };
+
+    function isBackgroundAllowed() {
+      return localStorage.getItem("mf_allow_background") === "1";
+    }
+    function setBackgroundAllowed(allow) {
+      localStorage.setItem("mf_allow_background", allow ? "1" : "0");
+      render();
+    }
+    function updateTopbarConnDot() {
+      const dot = document.getElementById("topbarConnDot");
+      if (!dot) return;
+      const st = state.sessionStatus || {};
+      dot.classList.toggle("fallback", !st.ready);
+      dot.title = st.ready
+        ? "Portal VOD activo en línea"
+        : (state.cloudSuspended ? "Nube en pausa — usando catálogo local / servidor local" : "Catálogo instantáneo activo");
+    }
 
     // Quality Preference & Parental Control (+18) Helpers
     const QUALITY_OPTIONS = ["auto", "2160", "1440", "1080", "720", "480"];
@@ -2029,6 +2329,10 @@
 
     async function parseJsonSafe(res) {
       const txt = await res.text();
+      if (res.status === 503 || /Service Suspended/i.test(txt)) {
+        state.cloudSuspended = true;
+        updateTopbarConnDot();
+      }
       if (/^\s*</.test(txt)) {
         throw new Error("El servidor devolvió HTML en lugar de API JSON. Asegurate de tener corriendo server.js (Iniciar_Marianflix_Web.bat) y configurada su URL en Ajustes.");
       }
@@ -2126,82 +2430,123 @@
         }
       }).catch(() => {});
 
-      // Fire each endpoint independently so fast TV/Argentina updates render IMMEDIATELY without waiting for VOD!
-      apiGet("/api/live-categories", 5000).then(cRes => {
-        if (cRes && cRes.categories && cRes.categories.length) {
-          const mergedCats = [];
-          const seenIds = new Set();
-          [...cRes.categories, ...state.liveCategories].forEach(c => {
-            const cid = String(c.id);
-            if (!seenIds.has(cid)) {
-              seenIds.add(cid);
-              mergedCats.push({ id: cid, name: c.name === "ChannelList" ? "Todos" : c.name });
-            }
-          });
-          state.liveCategories = mergedCats;
-          render();
-        }
-      }).catch(() => {});
+      function loadLiveApiFeeds() {
+        apiGet("/api/live-categories", 5000).then(cRes => {
+          if (cRes && cRes.categories && cRes.categories.length) {
+            const mergedCats = [];
+            const seenIds = new Set();
+            [...cRes.categories, ...state.liveCategories].forEach(c => {
+              const cid = String(c.id);
+              if (!seenIds.has(cid)) {
+                seenIds.add(cid);
+                mergedCats.push({ id: cid, name: c.name === "ChannelList" ? "Todos" : c.name });
+              }
+            });
+            state.liveCategories = mergedCats;
+            render();
+          }
+        }).catch(() => {});
 
-      apiGet("/api/live-channels?columnId=__ALL_MERGED__", 6000).then(chRes => {
-        if (chRes && Array.isArray(chRes.channels) && chRes.channels.length) {
-          state.allLiveChannels = chRes.channels;
-          state.liveChannels = filterLiveLocal(state.selectedLiveCat, chRes.channels);
-          state.liveLoadedFromApi = true;
-          render();
-        }
-      }).catch(() => {});
+        apiGet("/api/live-channels?columnId=__ALL_MERGED__", 6000).then(chRes => {
+          if (chRes && Array.isArray(chRes.channels) && chRes.channels.length) {
+            state.allLiveChannels = chRes.channels;
+            state.liveChannels = filterLiveLocal(state.selectedLiveCat, chRes.channels);
+            state.liveLoadedFromApi = true;
+            render();
+          }
+        }).catch(() => {});
 
-      apiGet("/api/home?root=featured", 10000).then(fRes => {
-        if (fRes && fRes.items && fRes.items.length) {
-          state.featured = fRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
-          render();
-        }
-      }).catch(() => {});
+        apiGet("/api/home?root=featured", 10000).then(fRes => {
+          if (fRes && fRes.items && fRes.items.length) {
+            state.featured = fRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
+            render();
+          }
+        }).catch(() => {});
 
-      apiGet("/api/home?root=movies", 12000).then(mRes => {
-        if (mRes && mRes.items && mRes.items.length) {
-          state.movies = mRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
-          render();
-        }
-      }).catch(() => {});
+        apiGet("/api/home?root=movies", 12000).then(mRes => {
+          if (mRes && mRes.items && mRes.items.length) {
+            state.movies = mRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
+            render();
+          }
+        }).catch(() => {});
 
-      apiGet("/api/home?root=series", 12000).then(sRes => {
-        if (sRes && sRes.items && sRes.items.length) {
-          state.series = sRes.items.map(x => normalizeItem(x, "series")).filter(Boolean);
-          render();
-        }
-      }).catch(() => {});
+        apiGet("/api/home?root=series", 12000).then(sRes => {
+          if (sRes && sRes.items && sRes.items.length) {
+            state.series = sRes.items.map(x => normalizeItem(x, "series")).filter(Boolean);
+            render();
+          }
+        }).catch(() => {});
 
-      apiGet("/api/session-status", 4000).then(st => {
+        apiGet("/api/custom-vod", 4000).then(cv => {
+          if (cv && Array.isArray(cv.items)) {
+            state.customVod = cv.items;
+            state.customM3uUrl = cv.m3uUrl || "";
+            render();
+          }
+        }).catch(() => {});
+      }
+
+      loadLiveApiFeeds();
+
+      apiGet("/api/session-status", 4500).then(st => {
         if (st) {
           state.sessionStatus = st;
+          state.cloudSuspended = false;
           if (st.customM3uUrl) state.customM3uUrl = st.customM3uUrl;
+          updateTopbarConnDot();
           if (state.section === "settings") render();
         }
-      }).catch(() => {});
-
-      apiGet("/api/custom-vod", 4000).then(cv => {
-        if (cv && Array.isArray(cv.items)) {
-          state.customVod = cv.items;
-          state.customM3uUrl = cv.m3uUrl || "";
-          render();
+      }).catch(async () => {
+        if (IS_STATIC_HOST && API_BASE === DEFAULT_CLOUD_API) {
+          try {
+            const loc = await apiGet("http://localhost:3080/api/session-status", 2500);
+            if (loc) {
+              API_BASE = "http://localhost:3080";
+              state.cloudSuspended = false;
+              state.sessionStatus = loc;
+              updateTopbarConnDot();
+              loadLiveApiFeeds();
+              if (state.section === "settings") render();
+              return;
+            }
+          } catch (_) {}
         }
-      }).catch(() => {});
+        updateTopbarConnDot();
+        if (state.section === "settings") render();
+      });
     }
 
     setInterval(() => {
-      if (state.section === "home") {
+      if (state.section === "home" && !document.hidden) {
         state.heroIndex = (state.heroIndex + 1) % 5;
         render();
       }
     }, 8000);
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !isBackgroundAllowed()) {
+        stopLivePreview();
+        const modal = document.getElementById("playerModal");
+        const v = document.getElementById("videoEl");
+        if (modal && modal.classList.contains("open") && v && !v.paused) {
+          if (!activePlayer.isLive && activePlayer.playKey && v.currentTime > 3) {
+            saveProgress(activePlayer.playKey, v.currentTime, v.duration || activePlayer.durationSec, activePlayer.title, activePlayer.itemObj);
+          }
+          activePlayer.pausedByBgGuard = true;
+          v.pause();
+          updatePlayPauseIcon();
+        }
+      } else if (!document.hidden && activePlayer.pausedByBgGuard) {
+        activePlayer.pausedByBgGuard = false;
+        showSeekToast("⏸ Pausado al salir de segundo plano");
+      }
+    });
+
     function switchSection(sec) {
       state.section = sec;
       state.selectedCategory = "Todas";
       state.selectedYear = "Todos";
-      document.querySelectorAll(".rail-item, .mob-tab").forEach(btn => {
+      document.querySelectorAll(".rail-item, .mob-tab, .topbar-icon-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.sec === sec);
       });
       const mainEl = document.getElementById("appRoot");
@@ -2470,29 +2815,19 @@
 
       const heroHtml = hero ? `
         <section class="hero" style="background-image:url('${escapeHtml(hero.backdrop || hero.poster)}')">
-          <div class="hero-top-bar">
-            <div class="brand" onclick="state.homeFilter='all';render();">
-              <span class="brand-m">M</span>
-              <span class="brand-text">MARIANFLIX</span>
-            </div>
-            <div class="hero-quick-pills">
-              <button class="pill ${state.homeFilter==='all'?'active':''}" onclick="state.homeFilter='all';render();">Inicio</button>
-              <button class="pill ${state.homeFilter==='series'?'active':''}" onclick="state.homeFilter='series';render();">Series</button>
-              <button class="pill ${state.homeFilter==='movies'?'active':''}" onclick="state.homeFilter='movies';render();">Películas</button>
-              <button class="pill" onclick="switchSection('upcoming')">📅 Próximos</button>
-              <button class="pill ${state.homeFilter==='favs'?'active':''}" onclick="state.homeFilter='favs';render();">Mi Lista ★</button>
-            </div>
-          </div>
+          <button class="hero-nav-arrow prev" onclick="state.heroIndex=(state.heroIndex-1+${Math.max(1, heroes.length)})%${Math.max(1, heroes.length)};render();" aria-label="Anterior">‹</button>
+          <button class="hero-nav-arrow next" onclick="state.heroIndex=(state.heroIndex+1)%${Math.max(1, heroes.length)};render();" aria-label="Siguiente">›</button>
           <div class="hero-content">
             <div class="hero-top-badge">
               <span class="top10-pill">TOP 10</span>
-              <span>N.º ${(state.heroIndex % Math.max(1, heroes.length)) + 1} en ${hero.kind === "series" ? "Series" : "Películas"} hoy</span>
+              <span>N.º ${(state.heroIndex % Math.max(1, heroes.length)) + 1} EN ${hero.kind === "series" ? "SERIES" : "PELÍCULAS"} HOY</span>
             </div>
             <h1 class="hero-title">${escapeHtml(hero.title)}</h1>
             <div class="hero-meta">
-              <span class="match-text">98% para ti</span>
+              <span class="match-text">98% Match</span>
               <span>${escapeHtml(hero.year)}</span>
-              <span class="hd-badge">HD</span>
+              <span class="hd-badge">4K HDR</span>
+              <span class="hd-badge">Audio Dual</span>
               <span class="score-text">★ ${escapeHtml(hero.score)}</span>
               <span>${hero.kind === "series" ? "Serie" : "Película"}</span>
             </div>
@@ -2514,15 +2849,27 @@
 
       const continueHtml = continueList.length ? `
         <div>
-          <div class="shelf-title">Continuar viendo</div>
+          <div class="shelf-head">
+            <div class="shelf-title" style="margin-bottom:0;">Continuar viendo</div>
+          </div>
           <div class="shelf-scroller">
             ${continueList.map(p => {
-              const item = unique.find(x => x.id === p.id) || p.item || { id: p.id, title: p.title || p.id, poster: "", year: "", score: "" };
+              const item = unique.find(x => x.id === p.id) || p.item || { id: p.id, title: p.title || p.id, poster: "", backdrop: "", year: "", score: "" };
               const ratio = p.durSec > 0 ? Math.min(0.96, Math.max(0.05, p.posSec / p.durSec)) : 0.35;
-              return renderPosterCard(item, {
-                progressRatio: ratio,
-                progressLabel: `Continuar • ${formatSec(p.posSec)}`
-              });
+              const thumb = item.backdrop || item.poster || "";
+              return `
+                <div class="continue-card" tabindex="0" onclick="openDetail('${escapeHtml(item.id)}')">
+                  <div class="continue-wrap">
+                    <img loading="lazy" src="${escapeHtml(thumb)}" alt="${escapeHtml(item.title)}" onerror="this.style.opacity=0.2" />
+                    <div class="continue-play-orb">▶</div>
+                    <div class="continue-meta">
+                      <div class="continue-title">${escapeHtml(item.title)}</div>
+                      <div class="continue-time">Continuar • ${formatSec(p.posSec)}</div>
+                    </div>
+                    <div class="card-progress-bar"><div class="card-progress-fill" style="width:${Math.round(ratio * 100)}%"></div></div>
+                  </div>
+                </div>
+              `;
             }).join("")}
           </div>
         </div>
@@ -2530,9 +2877,19 @@
 
       const top10Html = top10.length ? `
         <div>
-          <div class="shelf-title"><span class="top10-pill">TOP 10</span> Los 10 más populares hoy</div>
-          <div class="shelf-scroller">
-            ${top10.map((it, idx) => renderPosterCard(it, { rank: idx + 1 })).join("")}
+          <div class="shelf-head">
+            <div class="shelf-title" style="margin-bottom:0;"><span class="top10-pill">TOP 10</span> Los 10 más populares hoy</div>
+          </div>
+          <div class="shelf-scroller" style="gap:18px;padding-left:6px;">
+            ${top10.map((it, idx) => `
+              <div class="top10-card" tabindex="0" onclick="openDetail('${escapeHtml(it.id)}')">
+                <div class="top10-num">${idx + 1}</div>
+                <div class="top10-poster-wrap">
+                  <img class="poster-img" loading="lazy" src="${escapeHtml(it.poster)}" alt="${escapeHtml(it.title)}" onerror="this.style.opacity=0.2" />
+                  ${it.score ? `<span class="mini-score">★ ${escapeHtml(it.score)}</span>` : ""}
+                </div>
+              </div>
+            `).join("")}
           </div>
         </div>
       ` : "";
@@ -3355,16 +3712,37 @@
       const liveFavCount = getLiveFavs().length;
       const progCount = Object.keys(getProgressMap()).length;
       const st = state.sessionStatus || {};
+      const bgAllow = isBackgroundAllowed();
       const vodBadge = st.ready
         ? `<span style="color:#46d369;font-weight:800;">● Sesión VOD Activa</span>`
-        : `<span style="color:#ffd54f;font-weight:800;">⚠ Portal VOD sin sesión activa${st.lastError ? " (" + escapeHtml(st.lastError) + ")" : ""}</span>`;
+        : state.cloudSuspended
+          ? `<span style="color:#8ceaff;font-weight:800;">⚠ Servidor nube suspendido (503) — iniciá Iniciar_Marianflix_Web.bat localmente o usá catálogo instantáneo</span>`
+          : `<span style="color:#ffd54f;font-weight:800;">⚠ Portal VOD sin sesión activa${st.lastError ? " (" + escapeHtml(st.lastError) + ")" : ""}</span>`;
+      const glassCard = "background:rgba(13,22,42,0.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.16);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;";
       return `
-        <div class="browser-page" style="max-width:820px;">
+        <div class="browser-page" style="max-width:840px;">
           <div class="page-header">
             <h1 class="page-title">Ajustes</h1>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <div style="background:#14141c;border:1px solid #282838;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;">
+            <div style="${glassCard}">
+              <div style="font-size:16px;font-weight:800;color:#fff;">⚡ Ejecución en Segundo Plano</div>
+              <div style="font-size:12px;color:#b8c8dc;">
+                Controla si Marianflix puede seguir reproduciendo o procesando cuando cambiás de pestaña o minimizás la app.
+              </div>
+              <div style="font-size:13px;">
+                <strong style="color:${bgAllow ? '#46d369' : '#8ceaff'};">
+                  ${bgAllow ? '● Permitido en segundo plano' : '● Bloqueado (Pausa video y vistas previas al salir de pestaña)'}
+                </strong>
+              </div>
+              <div>
+                <button class="pill ${bgAllow ? 'active' : ''}" onclick="setBackgroundAllowed(${!bgAllow})">
+                  ${bgAllow ? '✓ Permitido — Tocar para bloquear segundo plano' : 'Activar ejecución en segundo plano'}
+                </button>
+              </div>
+            </div>
+
+            <div style="${glassCard}">
               <div style="font-size:16px;font-weight:800;color:#fff;">Estado del Servicio • Marianflix Web y Roku</div>
               <div style="font-size:13px;">${vodBadge}</div>
               <div style="font-size:12px;color:#b8b8c8;">Películas: ${state.movies.length} • Series: ${state.series.length} • TV en Vivo: ${state.liveChannels.length} • Lista VOD Propia: ${state.customVod.length}</div>
@@ -3372,11 +3750,12 @@
                 <button id="btnRefreshSeeds" class="pill active" onclick="refreshVodSeedsNow()">🔄 Actualizar sesiones VOD ahora</button>
               </div>
               ${IS_STATIC_HOST ? `
-              <div style="margin-top:8px;padding-top:8px;border-top:1px solid #262636;display:flex;flex-direction:column;gap:6px;">
-                <div style="font-size:12px;color:#b8b8c8;">URL del Servidor Node.js (por defecto: ${DEFAULT_CLOUD_API} — no pegar proxys acá):</div>
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:12px;color:#b8b8c8;">URL del Servidor Node.js (local http://localhost:3080 o Render — no pegar proxys acá):</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <input id="inpBackendUrl" type="text" class="search-input" style="flex:1;min-width:220px;" placeholder="https://marianflix.onrender.com" value="${escapeHtml(API_BASE)}" />
-                  <button class="pill" onclick="saveBackendApiBase(false)">Conectar Servidor</button>
+                  <input id="inpBackendUrl" type="text" class="search-input" style="flex:1;min-width:220px;" placeholder="http://localhost:3080" value="${escapeHtml(API_BASE)}" />
+                  <button class="pill active" onclick="saveBackendApiBase(false)">Conectar Servidor</button>
+                  <button class="pill" onclick="document.getElementById('inpBackendUrl').value='http://localhost:3080';saveBackendApiBase(false);">Usar Local (:3080)</button>
                   <button class="pill" onclick="saveBackendApiBase(true)">Usar Render</button>
                 </div>
               </div>` : ""}

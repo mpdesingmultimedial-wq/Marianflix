@@ -701,6 +701,14 @@ function call(e, r, t, n) {
             session.usesSeed &&
             session.seed &&
             markSeedDead(session.seed);
+          if (manualProxyUrl && l && !t._proxyReauthTried) {
+            t._proxyReauthTried = !0;
+            resetSessionAfterLiveFailure();
+            return ensureSession(function (sErr) {
+              if (sErr) return n(a);
+              call(e, r, t, n);
+            });
+          }
           var d = t._seedTried || {};
           return (
             session.usesSeed &&
@@ -807,8 +815,14 @@ function markSeedDead(e) {
   }
 }
 function seedIsUsable(e) {
+  var nowSec = Date.now() / 1000;
   return (
     !!(e && trim(e.userId) && trim(e.userToken)) &&
+    !(
+      "number" == typeof e.mintedAt &&
+      e.mintedAt > 0 &&
+      nowSec - e.mintedAt > 25200
+    ) &&
     !(
       "number" == typeof e.exp &&
       e.exp > 0 &&
@@ -818,20 +832,24 @@ function seedIsUsable(e) {
   );
 }
 function usableSeeds() {
+  var nowSec = Date.now() / 1000;
   for (var e = [], r = 0; r < seedPool.length; r++)
     seedIsUsable(seedPool[r]) && e.push(seedPool[r]);
   if (e.length) return e;
   // Fallback: if all seeds are past client-side exp hint (e.g. clock skew or pool delay),
-  // still try newest non-dead seeds because portal tokens often remain valid much longer.
+  // still try newest non-dead seeds that are not older than 8 hours.
   for (var i = 0; i < seedPool.length; i++) {
     var s = seedPool[i];
-    if (s && trim(s.userId) && trim(s.userToken) && !seedIsDead(s)) e.push(s);
+    var tooOld = "number" == typeof s.mintedAt && s.mintedAt > 0 && (nowSec - s.mintedAt) > 28800;
+    if (s && trim(s.userId) && trim(s.userToken) && !tooOld && !seedIsDead(s)) e.push(s);
   }
   if (!e.length && seedPool.length) {
+    if (manualProxyUrl) return [];
     deadSeeds = {};
     for (var j = 0; j < seedPool.length; j++) {
       var s2 = seedPool[j];
-      if (s2 && trim(s2.userId) && trim(s2.userToken)) e.push(s2);
+      var tooOld2 = "number" == typeof s2.mintedAt && s2.mintedAt > 0 && (nowSec - s2.mintedAt) > 28800;
+      if (s2 && trim(s2.userId) && trim(s2.userToken) && !tooOld2) e.push(s2);
     }
   }
   e.sort(function (a, b) {
@@ -987,23 +1005,25 @@ function rescueSeed(e, r) {
     (r && r.length && (seedPool = r),
       e && "number" == typeof e.at && (seedsAt = e.at));
   } catch (e) {}
-  if (!seedPool || !seedPool.length)
-    try {
-      var t = path.join(__dirname, "seeds-fallback.json"),
-        n = JSON.parse(fs.readFileSync(t, "utf8")),
-        s = n && n.seeds ? n.seeds : n;
-      s &&
-        s.length &&
-        ((seedPool = s),
-        /* El fallback empaquetado es viejo por definición: NO cuenta como
-           descarga reciente, para que la primera sesión intente bajar el pool
-           publicado antes de conformarse con él. */
-        (seedsAt = 0),
-        console.log(
-          "[magis] semillas iniciales cargadas desde fallback local: " +
-            seedPool.length
-        ));
-    } catch (e) {}
+  if (!seedPool || !seedPool.length) {
+    var localPaths = [path.join(__dirname, "seeds.json"), path.join(__dirname, "seeds-fallback.json")];
+    for (var lp = 0; lp < localPaths.length; lp++) {
+      try {
+        var t = localPaths[lp],
+          n = JSON.parse(fs.readFileSync(t, "utf8")),
+          s = n && n.seeds ? n.seeds : n;
+        if (s && s.length) {
+          seedPool = s;
+          seedsAt = n && "number" == typeof n.at ? n.at : 0;
+          console.log(
+            "[magis] semillas iniciales cargadas desde " + path.basename(t) + ": " +
+              seedPool.length
+          );
+          break;
+        }
+      } catch (e) {}
+    }
+  }
   try {
     var a = JSON.parse(fs.readFileSync(SEED_DEAD_FILE, "utf8"));
     a && "object" == typeof a && (deadSeeds = a);

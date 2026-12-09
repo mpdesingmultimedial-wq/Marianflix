@@ -1561,7 +1561,76 @@
     }
     .top10-card:hover .top10-poster-wrap { border-color: #8ceaff; }
 
-    .browser-page, .flow-page { padding-top: 84px; }
+    .browser-page, .flow-page { padding-top: 78px; }
+    .catalog-compact-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(11, 19, 38, 0.76);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 12px;
+    }
+    .catalog-compact-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .catalog-count-badge {
+      background: rgba(140, 234, 255, 0.16);
+      color: #8ceaff;
+      border: 1px solid rgba(140, 234, 255, 0.35);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .compact-cats-scroller {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .compact-cats-scroller::-webkit-scrollbar { display: none; }
+    .compact-chip {
+      flex: 0 0 auto;
+      background: rgba(18, 30, 54, 0.65);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .compact-chip:hover, .compact-chip:focus-visible {
+      border-color: #8ceaff;
+      background: rgba(140, 234, 255, 0.18);
+      outline: none;
+    }
+    .compact-chip.active {
+      background: var(--red);
+      border-color: #ff8288;
+      font-weight: 800;
+    }
+    @media (max-width: 639px) {
+      .catalog-compact-bar { flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
+      .catalog-compact-title { width: 100%; justify-content: space-between; font-size: 16px; }
+    }
     .poster-wrap { border-radius: 12px; border-color: rgba(255, 255, 255, 0.16); }
     .poster-card:hover .poster-wrap {
       border-color: #8ceaff;
@@ -2934,24 +3003,20 @@
       `;
     }
 
+    function cycleCatalogSort() {
+      state.sortBy = state.sortBy === "year" ? "score" : (state.sortBy === "score" ? "az" : "year");
+      render();
+    }
+
     function renderCatalogGrid(title, baseList, kind) {
       const dynamicCats = new Set(STANDARD_CATEGORIES);
       baseList.forEach(it => (it.genres || []).forEach(g => { if (g && !/^\d+$/.test(g)) dynamicCats.add(g); }));
       const categories = Array.from(dynamicCats);
 
       const filtered = baseList.filter(it => {
-        const catOk = state.selectedCategory === "Todas" ||
+        return state.selectedCategory === "Todas" ||
           it.genres.some(g => g.toLowerCase() === state.selectedCategory.toLowerCase()) ||
           it.row.toLowerCase().includes(state.selectedCategory.toLowerCase());
-        const yr = parseInt(it.year, 10) || 0;
-        const yearOk = state.selectedYear === "Todos"
-          ? true
-          : state.selectedYear === "Este mes"
-            ? String(it.releaseDate || "").startsWith(NOW_MONTH_PREFIX)
-            : state.selectedYear === "Anteriores"
-              ? (yr > 0 && yr < 2018)
-              : (it.year === state.selectedYear || it.title.includes(state.selectedYear));
-        return catOk && yearOk;
       }).sort((a, b) => {
         if (state.sortBy === "score") return (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0);
         if (state.sortBy === "az") return a.title.localeCompare(b.title);
@@ -2959,30 +3024,21 @@
       });
 
       const showLoadMore = kind === "movie" || kind === "series";
+      const sortLbl = state.sortBy === "score" ? "★ Top" : (state.sortBy === "az" ? "A-Z" : "↕ Recientes");
 
       return `
         <div class="browser-page">
-          <div class="page-header">
-            <h1 class="page-title">${escapeHtml(title)} (${filtered.length})</h1>
-            <div style="display:flex;gap:8px;">
-              <button class="pill ${state.sortBy==='year'?'active':''}" onclick="state.sortBy='year';render()">Año ↓</button>
-              <button class="pill ${state.sortBy==='score'?'active':''}" onclick="state.sortBy='score';render()">★ Top</button>
-              <button class="pill ${state.sortBy==='az'?'active':''}" onclick="state.sortBy='az';render()">A-Z</button>
+          <div class="catalog-compact-bar">
+            <div class="catalog-compact-title">
+              <span>${escapeHtml(title)}</span>
+              <span class="catalog-count-badge">${filtered.length}</span>
             </div>
-          </div>
-
-          <div class="pills-row">
-            ${categories.map(cat => `
-              <button class="pill ${state.selectedCategory===cat?'active':''}" onclick="selectCategoryFilter('${escapeHtml(cat)}', '${kind}')">${escapeHtml(cat)}</button>
-            `).join("")}
-          </div>
-
-          <div class="pills-row">
-            ${STANDARD_YEARS.map(yr => `
-              <button class="pill ${state.selectedYear===yr?'active':''}" onclick="selectYearFilter('${escapeHtml(yr)}', '${kind}')">
-                ${yr === "Todos" ? "Año: Todos" : escapeHtml(yr)}
-              </button>
-            `).join("")}
+            <div class="compact-cats-scroller">
+              ${categories.map(cat => `
+                <button class="compact-chip ${state.selectedCategory===cat?'active':''}" onclick="selectCategoryFilter('${escapeHtml(cat)}', '${kind}')">${escapeHtml(cat)}</button>
+              `).join("")}
+            </div>
+            <button class="compact-chip ${state.sortBy!=='year'?'active':''}" onclick="cycleCatalogSort()">${sortLbl}</button>
           </div>
 
           <div class="media-grid">

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Marianflix • Películas, Series y TV en Vivo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23080D1C'/%3E%3Crect x='2' y='2' width='104' height='104' rx='22' fill='none' stroke='%23ffffff' stroke-opacity='.22' stroke-width='2'/%3E%3Cpath d='M21 78V30h9l9 22 9-22h9v48h-8V47l-8 18h-4l-8-18v31z' fill='%23E50914'/%3E%3Cpath d='M61 78V30h26l-4 9H69v11h13l-4 9H69v19z' fill='%23FFFFFF'/%3E%3Cpath d='M74 66l11 6-11 6z' fill='%2300E5FF'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js"></script>
   <script src="catalog-fallback.js"></script>
@@ -225,25 +226,29 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       cursor: pointer;
       user-select: none;
     }
-    .brand-m {
-      background: var(--red);
-      color: #fff;
-      font-weight: 900;
-      font-size: 20px;
-      padding: 2px 9px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 2px 10px rgba(229,9,20,0.45);
+    .brand-mf-svg {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 10px rgba(229, 9, 20, 0.45));
+      transition: transform 0.2s ease;
+    }
+    .brand:hover .brand-mf-svg {
+      transform: scale(1.06);
     }
     .brand-text {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.6px;
       color: #fff;
+    }
+    .brand-accent {
+      color: #ff2e44;
     }
     .hero-quick-pills {
       display: flex;
@@ -484,12 +489,15 @@
       gap: 4px;
     }
     .mini-m {
-      background: var(--red);
+      background: linear-gradient(135deg, #ff2a44 0%, #e50914 60%, #a80610 100%);
       color: #fff;
       font-weight: 900;
-      font-size: 10px;
+      font-size: 9px;
       padding: 2px 5px;
-      border-radius: 3px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 6px rgba(229, 9, 20, 0.45);
     }
     .mini-year {
       background: rgba(11,11,15,0.85);
@@ -1796,16 +1804,299 @@
       border: 1px solid rgba(140, 234, 255, 0.3);
       white-space: nowrap;
     }
+
+    /* Cinema Aurora + Zoom Intro Splash (~3.65s + Galaxia Sinfónica) */
+    #mfIntroSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0e1836 0%, #060a16 62%, #02040a 100%);
+      cursor: pointer;
+      user-select: none;
+    }
+    #mfIntroSplash.mf-intro-playing {
+      animation: mfSplashFadeOut 0.55s 3.15s ease-out forwards;
+    }
+    .mf-intro-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255,255,255,0.78) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 28% 76%, rgba(0,229,255,0.68) 50%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 42% 16%, rgba(255,255,255,0.72) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 64% 82%, rgba(255,255,255,0.65) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 78% 24%, rgba(0,229,255,0.82) 50%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 88% 64%, rgba(255,140,150,0.68) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 20% 48%, rgba(255,255,255,0.58) 50%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 72% 48%, rgba(255,255,255,0.62) 50%, transparent 100%);
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-stars {
+      animation: mfStarsPulse 3.65s ease-in-out forwards;
+    }
+    .mf-intro-glow-red, .mf-intro-glow-cyan {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(54px);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .mf-intro-glow-red {
+      width: 300px;
+      height: 300px;
+      background: rgba(229, 9, 20, 0.50);
+      left: 24%;
+      top: 36%;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-glow-red {
+      animation: mfAuroraGlow 3.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .mf-intro-glow-cyan {
+      width: 290px;
+      height: 290px;
+      background: rgba(0, 229, 255, 0.40);
+      right: 22%;
+      top: 20%;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-glow-cyan {
+      animation: mfAuroraGlow 3.65s 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .mf-intro-flare {
+      position: absolute;
+      width: 72vw;
+      max-width: 720px;
+      height: 2.5px;
+      top: 49%;
+      background: linear-gradient(90deg, transparent 0%, #e50914 26%, #ffffff 50%, #00e5ff 74%, transparent 100%);
+      filter: drop-shadow(0 0 12px #00e5ff);
+      opacity: 0;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-flare {
+      animation: mfFlareBurst 1.15s 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mf-intro-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-wrap {
+      animation: mfZoomThrough 0.74s 2.92s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+    }
+    .mf-intro-box {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 26px;
+      overflow: hidden;
+      opacity: 0;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.78), 0 0 36px rgba(229, 9, 20, 0.32);
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-box {
+      animation: mfAuroraBox 3.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mf-intro-m { transform-origin: 39px 54px; }
+    .mf-intro-f { transform-origin: 74px 54px; }
+    .mf-intro-play { transform-origin: 79px 72px; }
+    #mfIntroSplash.mf-intro-playing .mf-intro-m {
+      animation: mfAuroraM 0.85s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-f {
+      animation: mfAuroraF 0.85s 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-play {
+      animation: mfAuroraPlay 0.68s 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .mf-intro-sheen {
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.52) 50%, transparent 60%);
+      transform: translateX(-140%);
+      pointer-events: none;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-sheen {
+      animation: mfSheenSweep 0.92s 1.32s ease-out forwards;
+    }
+    .mf-intro-word {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 11px;
+      color: #ffffff;
+      opacity: 0;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-word {
+      animation: mfWordReveal 1.05s 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mf-intro-word span {
+      color: #ff2e44;
+      text-shadow: 0 0 20px rgba(229, 9, 20, 0.72);
+    }
+    .mf-intro-tag {
+      font-size: 11px;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: rgba(214, 247, 255, 0.80);
+      opacity: 0;
+      margin-top: -8px;
+    }
+    #mfIntroSplash.mf-intro-playing .mf-intro-tag {
+      animation: mfTagReveal 0.85s 1.75s ease-out forwards;
+    }
+    .mf-intro-unmute {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(13, 21, 43, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      color: #d6f7ff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+    @keyframes mfStarsPulse {
+      0% { opacity: 0; transform: scale(0.95); }
+      35% { opacity: 0.95; transform: scale(1.02); }
+      80% { opacity: 0.78; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+    @keyframes mfAuroraGlow {
+      0% { opacity: 0; transform: scale(0.45); }
+      35% { opacity: 0.95; transform: scale(1.08); }
+      74% { opacity: 0.88; transform: scale(1.18); }
+      100% { opacity: 0.15; transform: scale(1.38); }
+    }
+    @keyframes mfAuroraBox {
+      0% { opacity: 0; transform: scale(0.72) translateY(12px); }
+      30% { opacity: 1; transform: scale(1.03) translateY(0); }
+      50% { opacity: 1; transform: scale(1); }
+      78% { opacity: 1; transform: scale(1.04); filter: drop-shadow(0 0 22px rgba(0,229,255,0.45)); }
+      100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 0px transparent); }
+    }
+    @keyframes mfAuroraM {
+      0% { opacity: 0; transform: translateX(-20px) scaleY(0.82); }
+      100% { opacity: 1; transform: translateX(0) scaleY(1); }
+    }
+    @keyframes mfAuroraF {
+      0% { opacity: 0; transform: translateX(20px) scaleY(0.82); }
+      100% { opacity: 1; transform: translateX(0) scaleY(1); }
+    }
+    @keyframes mfAuroraPlay {
+      0% { opacity: 0; transform: scale(0.1) rotate(-25deg); }
+      70% { opacity: 1; transform: scale(1.32) rotate(0deg); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes mfSheenSweep {
+      0% { transform: translateX(-140%); }
+      100% { transform: translateX(150%); }
+    }
+    @keyframes mfFlareBurst {
+      0% { opacity: 0; transform: scaleX(0.05); }
+      35% { opacity: 1; transform: scaleX(1.05); }
+      100% { opacity: 0; transform: scaleX(1.22); }
+    }
+    @keyframes mfWordReveal {
+      0% { opacity: 0; letter-spacing: 13px; transform: translateY(10px); }
+      100% { opacity: 1; letter-spacing: 3.6px; transform: translateY(0); }
+    }
+    @keyframes mfTagReveal {
+      0% { opacity: 0; transform: translateY(5px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes mfZoomThrough {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(2.45); }
+    }
+    @keyframes mfSplashFadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; pointer-events: none; visibility: hidden; }
+    }
   </style>
 </head>
 <body>
+
+  <div id="mfIntroSplash" class="mf-intro-playing" onclick="dismissIntroSplash()" title="Tocá para saltar">
+    <div class="mf-intro-stars"></div>
+    <div class="mf-intro-glow-red"></div>
+    <div class="mf-intro-glow-cyan"></div>
+    <div class="mf-intro-flare"></div>
+    <div class="mf-intro-wrap">
+      <div class="mf-intro-box">
+        <svg viewBox="0 0 108 108" width="120" height="120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="introBgG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#131E3A" />
+              <stop offset="100%" stop-color="#070B17" />
+            </linearGradient>
+            <linearGradient id="introRedG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF334B" />
+              <stop offset="55%" stop-color="#E50914" />
+              <stop offset="100%" stop-color="#B20710" />
+            </linearGradient>
+            <linearGradient id="introWhiteG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#D6F7FF" />
+            </linearGradient>
+          </defs>
+          <rect width="108" height="108" rx="24" fill="url(#introBgG)" />
+          <path d="M56 2h28c12.15 0 22 9.85 22 22v28C86 46 66 26 56 2z" fill="#00E5FF" fill-opacity="0.16" />
+          <path d="M2 56c10 22 26 38 48 50H24C11.85 106 2 96.15 2 84V56z" fill="#E50914" fill-opacity="0.2" />
+          <rect x="1.5" y="1.5" width="105" height="105" rx="22.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="2" />
+          <path class="mf-intro-m" d="M21 78V30h9l9 22 9-22h9v48h-8V47l-8 18h-4l-8-18v31z" fill="url(#introRedG)" />
+          <path class="mf-intro-f" d="M61 78V30h26l-4 9H69v11h13l-4 9H69v19z" fill="url(#introWhiteG)" />
+          <path class="mf-intro-play" d="M74 66l11 6-11 6z" fill="#00E5FF" />
+        </svg>
+        <div class="mf-intro-sheen"></div>
+      </div>
+      <div class="mf-intro-word">MARIAN<span>FLIX</span></div>
+      <div class="mf-intro-tag">Películas • Series • TV en Vivo</div>
+    </div>
+    <button id="mfIntroAudioBtn" class="mf-intro-unmute" style="display:none;" onclick="event.stopPropagation(); replayIntroWithSound();">🔊 Activar sonido</button>
+  </div>
 
   <!-- Modern Netflix 2025 x Disney+ Aurora Shell: Floating Top Capsule Bar + Full-Bleed App Container -->
   <div class="app-shell">
     <header class="cinema-topbar" id="cinemaTopbar">
       <div class="brand" onclick="state.homeFilter='all';switchSection('home');">
-        <span class="brand-m">M</span>
-        <span class="brand-text">MARIANFLIX</span>
+        <svg class="brand-mf-svg" viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="mfBgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#131E3A"/>
+              <stop offset="100%" stop-color="#070B17"/>
+            </linearGradient>
+            <linearGradient id="mfRedGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF334B"/>
+              <stop offset="55%" stop-color="#E50914"/>
+              <stop offset="100%" stop-color="#B20710"/>
+            </linearGradient>
+            <linearGradient id="mfWhiteGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#D6F7FF"/>
+            </linearGradient>
+          </defs>
+          <rect width="108" height="108" rx="24" fill="url(#mfBgGrad)"/>
+          <path d="M56 2h28c12.15 0 22 9.85 22 22v28C86 46 66 26 56 2z" fill="#00E5FF" fill-opacity="0.16"/>
+          <path d="M2 56c10 22 26 38 48 50H24C11.85 106 2 96.15 2 84V56z" fill="#E50914" fill-opacity="0.2"/>
+          <rect x="1.5" y="1.5" width="105" height="105" rx="22.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="2"/>
+          <path d="M21 78V30h9l9 22 9-22h9v48h-8V47l-8 18h-4l-8-18v31z" fill="url(#mfRedGrad)"/>
+          <path d="M61 78V30h26l-4 9H69v11h13l-4 9H69v19z" fill="url(#mfWhiteGrad)"/>
+          <path d="M74 66l11 6-11 6z" fill="#00E5FF"/>
+        </svg>
+        <span class="brand-text">MARIAN<span class="brand-accent">FLIX</span></span>
       </div>
 
       <nav class="nav-capsule" aria-label="Navegación principal">
@@ -2765,7 +3056,7 @@
       const rankHtml = opts.rank
         ? `<div class="rank-ribbon"><small>TOP</small><strong>${opts.rank}</strong></div>`
         : `<div class="card-badge-m">
-             <span class="mini-m">M</span>
+             <span class="mini-m">MF</span>
              ${item.year ? `<span class="mini-year">${escapeHtml(item.year)}</span>` : ""}
            </div>`;
       const scoreHtml = item.score
@@ -4256,7 +4547,7 @@
           <button class="close-btn" onclick="closeDetail()">✕</button>
           <div style="position:relative;z-index:2;">
             <div class="hero-top-badge" style="margin-bottom:6px;">
-              <span class="mini-m">M</span>
+              <span class="mini-m">MF</span>
               <span>${item.kind === "series" ? "SERIE" : "PELÍCULA"}</span>
             </div>
             <h2 style="font-size:30px;font-weight:900;color:#fff;">${escapeHtml(item.title)}</h2>
@@ -5630,6 +5921,272 @@
         overlay.style.display = "none";
       }
     });
+
+    let introTimer = null;
+    let introAudioCtx = null;
+
+    function playGalaxyIntroSound(forceResume = false) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!introAudioCtx) introAudioCtx = new AC();
+        const ctx = introAudioCtx;
+        if (ctx.state === "suspended" && !forceResume) {
+          const showAudioBtn = () => {
+            const btn = document.getElementById("mfIntroAudioBtn");
+            if (btn && document.getElementById("mfIntroSplash")) btn.style.display = "inline-block";
+          };
+          ctx.resume().then(() => {
+            if (ctx.state === "running" && document.getElementById("mfIntroSplash")) {
+              playGalaxyIntroSound(true);
+            } else {
+              showAudioBtn();
+            }
+          }).catch(showAudioBtn);
+          setTimeout(() => {
+            if (ctx.state === "suspended") showAudioBtn();
+          }, 220);
+          return false;
+        }
+        if (ctx.state === "suspended" && forceResume) {
+          ctx.resume().catch(() => {});
+        }
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -13;
+        comp.knee.value = 14;
+        comp.ratio.value = 5.0;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.24;
+
+        const shaper = ctx.createWaveShaper();
+        const curve = new Float32Array(1024);
+        for (let i = 0; i < 1024; i++) curve[i] = Math.tanh(1.45 * ((i * 2) / 1024 - 1));
+        shaper.curve = curve;
+
+        const master = ctx.createGain();
+        master.gain.value = 0.88;
+        shaper.connect(comp);
+        comp.connect(master);
+        master.connect(ctx.destination);
+
+        const dryBus = ctx.createGain();
+        dryBus.gain.value = 0.80;
+        dryBus.connect(shaper);
+
+        const rate = ctx.sampleRate;
+        const impLen = Math.floor(rate * 2.5);
+        const imp = ctx.createBuffer(2, impLen, rate);
+        for (let c = 0; c < 2; c++) {
+          const d = imp.getChannelData(c);
+          let lp = 0;
+          for (let i = 0; i < impLen; i++) {
+            const env = Math.pow(1 - i / impLen, 2.35) * (i < rate * 0.02 ? i / (rate * 0.02) : 1);
+            lp = lp * 0.74 + (Math.random() * 2 - 1) * 0.26;
+            d[i] = lp * env;
+          }
+        }
+        const conv = ctx.createConvolver();
+        conv.buffer = imp;
+        const wetBus = ctx.createGain();
+        wetBus.gain.value = 0.52;
+        wetBus.connect(conv);
+        conv.connect(shaper);
+
+        const nBuf = ctx.createBuffer(2, rate * 2, rate);
+        for (let c = 0; c < 2; c++) {
+          const nd = nBuf.getChannelData(c);
+          for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        }
+
+        const route = (node, w = 0.52) => {
+          node.connect(dryBus);
+          const s = ctx.createGain();
+          s.gain.value = w;
+          node.connect(s);
+          s.connect(wetBus);
+        };
+
+        const horn = (t0, dur, f, pk = 0.17, pan = 0, atk = 0.045, bright = 4100) => {
+          [-8, 0, 8].forEach((det, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = idx === 1 ? "triangle" : "sawtooth";
+            osc.frequency.setValueAtTime(f, t0);
+            osc.detune.value = det;
+            const lp = ctx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.Q.value = 1.6;
+            lp.frequency.setValueAtTime(340, t0);
+            lp.frequency.exponentialRampToValueAtTime(bright, t0 + atk + 0.08);
+            lp.frequency.exponentialRampToValueAtTime(Math.max(900, bright * 0.52), t0 + dur);
+            const fmt = ctx.createBiquadFilter();
+            fmt.type = "peaking";
+            fmt.frequency.value = 650;
+            fmt.Q.value = 1.2;
+            fmt.gain.value = 4.5;
+            const g = ctx.createGain();
+            const amp = pk * (idx === 1 ? 0.55 : 0.72);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(amp, t0 + atk);
+            g.gain.setValueAtTime(amp * 0.88, t0 + Math.max(atk, dur - 0.14));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(lp); lp.connect(fmt); fmt.connect(g);
+            if (ctx.createStereoPanner) {
+              const p = ctx.createStereoPanner();
+              p.pan.value = pan + (idx - 1) * 0.12;
+              g.connect(p); route(p, 0.62);
+            } else route(g, 0.62);
+            osc.start(t0); osc.stop(t0 + dur + 0.06);
+          });
+        };
+
+        const pad = (t0, dur, freqs, pk = 0.082, atk = 0.22) => {
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(f, t0);
+            osc.detune.value = idx % 2 === 0 ? -6 : 6;
+            const lfo = ctx.createOscillator();
+            const lg = ctx.createGain();
+            lfo.frequency.value = 5.2; lg.gain.value = 5.5;
+            lfo.connect(lg); lg.connect(osc.detune);
+            const lp = ctx.createBiquadFilter();
+            lp.type = "lowpass"; lp.frequency.setValueAtTime(2200, t0);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(pk, t0 + atk);
+            g.gain.setValueAtTime(pk * 0.85, t0 + Math.max(atk, dur - 0.22));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(lp); lp.connect(g);
+            if (ctx.createStereoPanner) {
+              const p = ctx.createStereoPanner();
+              p.pan.value = idx % 2 === 0 ? -0.55 : 0.55;
+              g.connect(p); route(p, 0.72);
+            } else route(g, 0.72);
+            lfo.start(t0 + 0.15); lfo.stop(t0 + dur + 0.05);
+            osc.start(t0); osc.stop(t0 + dur + 0.06);
+          });
+        };
+
+        const timp = (t0, nf = 73.42, pk = 0.58, dur = 0.65) => {
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(nf * 2.1, t0);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(28, nf), t0 + 0.09);
+          const sub = ctx.createOscillator();
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(Math.max(28, nf * 0.5), t0);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(pk, t0 + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          const sg = ctx.createGain();
+          sg.gain.setValueAtTime(0.0001, t0);
+          sg.gain.linearRampToValueAtTime(pk * 0.58, t0 + 0.01);
+          sg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.92);
+          osc.connect(g); sub.connect(sg);
+          route(g, 0.45); route(sg, 0.22);
+          osc.start(t0); osc.stop(t0 + dur + 0.05);
+          sub.start(t0); sub.stop(t0 + dur + 0.05);
+        };
+
+        const bell = (t0, freq, dur = 0.90, pk = 0.15, pan = 0) => {
+          [1, 2, 3].forEach((m, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq * m, t0);
+            const g = ctx.createGain();
+            const amp = pk / (idx === 0 ? 1 : idx === 1 ? 2.4 : 5.5);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(amp, t0 + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / (idx === 2 ? 2 : 1));
+            osc.connect(g);
+            if (ctx.createStereoPanner) {
+              const p = ctx.createStereoPanner();
+              p.pan.value = pan;
+              g.connect(p); route(p, 0.78);
+            } else route(g, 0.78);
+            osc.start(t0); osc.stop(t0 + dur + 0.05);
+          });
+        };
+
+        const sweep = (t0, dur, f0, f1, q, pk = 0.45, atk = 0.05, wet = 0.68) => {
+          const src = ctx.createBufferSource();
+          src.buffer = nBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass"; bp.Q.value = q;
+          bp.frequency.setValueAtTime(f0, t0);
+          bp.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(pk, t0 + atk);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          src.connect(bp); bp.connect(g); route(g, wet);
+          src.start(t0); src.stop(t0 + dur + 0.06);
+        };
+
+        const t = ctx.currentTime + 0.02;
+        timp(t + 0.04, 73.42, 0.42, 0.55);
+        timp(t + 0.52, 73.42, 0.48, 0.48);
+        timp(t + 0.86, 82.41, 0.54, 0.35);
+        pad(t + 0.06, 1.20, [146.83, 220.00, 293.66], 0.075, 0.35);
+        sweep(t + 0.28, 0.85, 220, 2600, 1.8, 0.28, 0.35, 0.65);
+
+        const tf = t + 1.15;
+        timp(tf, 73.42, 0.72, 0.85);
+        pad(tf, 1.82, [146.83, 220.00, 293.66, 440.00, 587.33], 0.088, 0.14);
+        horn(tf, 0.70, 146.83, 0.17, -0.35, 0.045, 3900);
+        horn(tf, 0.42, 293.66, 0.17, 0.25, 0.038, 4300);
+        horn(tf + 0.40, 0.42, 440.00, 0.18, 0.25, 0.038, 4600);
+        bell(tf, 1174.66, 0.90, 0.15, -0.38);
+
+        timp(tf + 0.80, 58.27, 0.58, 0.55);
+        horn(tf + 0.80, 0.48, 116.54, 0.17, -0.35, 0.04, 3500);
+        horn(tf + 0.80, 0.25, 392.00, 0.17, 0.25, 0.03, 4300);
+        horn(tf + 1.05, 0.27, 349.23, 0.17, 0.25, 0.03, 4300);
+        horn(tf + 1.32, 0.46, 130.81, 0.17, -0.35, 0.04, 3700);
+        horn(tf + 1.32, 0.50, 440.00, 0.18, 0.25, 0.035, 4700);
+        bell(tf + 1.32, 1760.00, 0.95, 0.16, 0.38);
+
+        const tz = tf + 1.78;
+        timp(tz, 73.42, 0.84, 0.95);
+        horn(tz, 0.88, 146.83, 0.19, -0.3, 0.03, 4500);
+        horn(tz, 0.88, 220.00, 0.17, 0.0, 0.03, 4500);
+        horn(tz, 0.88, 587.33, 0.18, 0.3, 0.03, 4900);
+        bell(tz, 2349.32, 0.95, 0.14, 0);
+        sweep(tz - 0.04, 0.78, 5600, 115, 1.05, 0.62, 0.04, 0.78);
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function replayIntroWithSound() {
+      const el = document.getElementById("mfIntroSplash");
+      const btn = document.getElementById("mfIntroAudioBtn");
+      if (btn) btn.style.display = "none";
+      if (el) {
+        el.classList.remove("mf-intro-playing");
+        void el.offsetWidth;
+        el.classList.add("mf-intro-playing");
+      }
+      clearTimeout(introTimer);
+      playGalaxyIntroSound(true);
+      introTimer = setTimeout(() => dismissIntroSplash(false), 3780);
+    }
+
+    function dismissIntroSplash(manual = true) {
+      clearTimeout(introTimer);
+      if (manual && introAudioCtx) {
+        try { introAudioCtx.close(); } catch (_e) {}
+        introAudioCtx = null;
+      }
+      const el = document.getElementById("mfIntroSplash");
+      if (el) el.remove();
+    }
+
+    playGalaxyIntroSound(false);
+    introTimer = setTimeout(() => dismissIntroSplash(false), 3780);
 
     initCatalog();
   </script>

@@ -2276,15 +2276,5 @@ server.listen(PORT, "0.0.0.0", () => {
     } catch (_) {}
   }, 500);
 
-  // Render self-keepalive ping every 10 minutes when RENDER_EXTERNAL_URL is set
-  const renderExtUrl = String(process.env.RENDER_EXTERNAL_URL || "").trim().replace(/\/+$/, "");
-  if (renderExtUrl) {
-    setInterval(() => {
-      try {
-        const mod = renderExtUrl.startsWith("https://") ? https : http;
-        const r = mod.get(`${renderExtUrl}/health`, { timeout: 10000 }, (resp) => { resp.resume(); });
-        r.on("error", () => {});
-      } catch (_) {}
-    }, 10 * 60 * 1000);
-  }
+  // Auto self-ping removed to avoid exhausting Render free-tier hours / triggering suspension.
 });

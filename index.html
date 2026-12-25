@@ -2844,6 +2844,16 @@
           state.featured = fRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
           writeWebCatalogCache("featured", state.featured);
           render();
+          if (!(state.sessionStatus && state.sessionStatus.ready)) {
+            apiGet("/api/session-status", 4000).then(st => {
+              if (st) {
+                state.sessionStatus = st;
+                if (st.customM3uUrl) state.customM3uUrl = st.customM3uUrl;
+                updateTopbarConnDot();
+                if (state.section === "settings") render();
+              }
+            }).catch(() => {});
+          }
         }
       }).catch(() => {});
 

@@ -205,6 +205,7 @@ function queryDoh(e, n) {
     done = !1,
     socks = [],
     errs = [],
+    answered = {},
     timer = null;
   for (i = 0; i < PROVIDERS.length; i++)
     providerReady(PROVIDERS[i]) && list.push(PROVIDERS[i]);
@@ -225,8 +226,13 @@ function queryDoh(e, n) {
     if (err) return ((dohDownUntil = now() + DOH_DOWN_MS), n(err, []));
     ((dohDownUntil = 0), n(null, ips));
   };
-  var attempt = function (p) {
+  var attempt = function (p, wave) {
     var req = dohQuery(e, p, function (err, ips) {
+      /* Al ganar un proveedor se abortan los demas y cada aborto llega aqui
+         como error. No es una falla real: ponerlos en cuarentena vaciaba el
+         pool en pocas consultas y la app caia al DNS del operador. */
+      if (done) return;
+      answered[p.ip] = !0;
       pending--;
       if (err) {
         err.soft || providerFailed(p);
@@ -234,15 +240,20 @@ function queryDoh(e, n) {
         if (0 === pending && !done) finish(new Error(errs.join(" | ")), []);
         return;
       }
+      /* Si tuvo que responder la segunda tanda, los de la primera que siguen
+         mudos si se apartan: evita esperar 600 ms en cada consulta. */
+      if (2 === wave)
+        for (var q = 0; q < 6; q++)
+          answered[list[q].ip] || providerFailed(list[q]);
       (providerOk(p), finish(null, ips));
     });
     socks.push(req);
   };
-  for (i = 0; i < 6 && i < list.length; i++) attempt(list[i]);
+  for (i = 0; i < 6 && i < list.length; i++) attempt(list[i], 1);
   list.length > 6 &&
     (timer = setTimeout(function () {
       if (((timer = null), !done))
-        for (var k = 6; k < list.length; k++) attempt(list[k]);
+        for (var k = 6; k < list.length; k++) attempt(list[k], 2);
     }, 600));
 }
 function resolve(e, n, a) {

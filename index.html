@@ -2293,7 +2293,7 @@
       "Misterio", "Animación", "Biografía", "Historia", "Documental"
     ];
     const IS_STATIC_HOST = (location.protocol === "file:" || location.hostname.endsWith(".github.io"));
-    const DEFAULT_CLOUD_API = "https://marianflix.onrender.com";
+    const DEFAULT_CLOUD_API = "https://marianojp86-marianflix.hf.space";
     let cloudUnavailableUntil = 0;
     let localProbeTriggered = false;
     let API_BASE = (() => {
@@ -2308,10 +2308,13 @@
         }
       } catch (_) {}
       const saved = (localStorage.getItem("mf_web_api_base") || "").trim();
-      // Never allow proxy URLs with credentials (user:pass@host) as API_BASE, and always use same-origin on Render/Node
-      if (saved.includes("@") || !IS_STATIC_HOST) {
-        if (saved.includes("@")) localStorage.removeItem("mf_web_api_base");
-        return "";
+      // Auto-migrate stale Render URL or proxy URLs with credentials (user:pass@host)
+      if (saved.includes("@") || /marianflix\.onrender\.com/i.test(saved) || !IS_STATIC_HOST) {
+        if (saved.includes("@") || /marianflix\.onrender\.com/i.test(saved)) {
+          localStorage.removeItem("mf_web_api_base");
+        }
+        if (!IS_STATIC_HOST) return "";
+        return location.hostname.endsWith(".github.io") ? DEFAULT_CLOUD_API : "http://localhost:3080";
       }
       return saved || (location.hostname.endsWith(".github.io") ? DEFAULT_CLOUD_API : "http://localhost:3080");
     })();
@@ -2735,7 +2738,7 @@
       return `
         <div style="margin:12px 18px 4px;padding:12px 16px;border-radius:14px;background:rgba(19,31,58,0.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(140,234,255,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;z-index:20;position:relative;">
           <div style="flex:1;min-width:240px;font-size:13px;line-height:1.4;color:#e6f4ff;">
-            <strong style="color:#ffd54f;">⚠ Servidor nube (Render) suspendido (503)</strong> — TV en Vivo funciona en modo directo HTTPS. Para Películas, Series y todos los canales, iniciá <code>Iniciar_Marianflix_Web.bat</code> en tu PC o configurá un servidor Node.js activo.
+            <strong style="color:#ffd54f;">⚠ Servidor nube temporalmente inaccesible</strong> — TV en Vivo funciona en modo directo HTTPS. Para Películas, Series y todos los canales, verificá que tu Space en Hugging Face esté en Running (Docker) o iniciá <code>Iniciar_Marianflix_Web.bat</code> en tu PC.
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button class="pill active" style="padding:6px 12px;font-size:12px;" onclick="probeLocalBackend(false)">🔌 Detectar PC local (:3080)</button>
@@ -2753,7 +2756,7 @@
       }
       if (/^\s*</.test(txt)) {
         throw new Error(state.cloudSuspended
-          ? "Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes."
+          ? "Servidor nube no disponible — verificá que tu Space en Hugging Face esté activo o iniciá Iniciar_Marianflix_Web.bat en tu PC."
           : "El servidor devolvió HTML en lugar de API JSON. Asegurate de tener corriendo server.js (Iniciar_Marianflix_Web.bat) y configurada su URL en Ajustes.");
       }
       let data = {};
@@ -2767,7 +2770,7 @@
     async function apiGet(path, timeoutMs = 8000) {
       const url = path.startsWith("http") ? path : (API_BASE + path);
       if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API && Date.now() < cloudUnavailableUntil) {
-        throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
+        throw new Error("Servidor nube no disponible — verificá que tu Space en Hugging Face esté activo o iniciá Iniciar_Marianflix_Web.bat en tu PC.");
       }
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -2777,7 +2780,7 @@
       } catch (e) {
         if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API) {
           markCloudUnavailable();
-          throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
+          throw new Error("Servidor nube no disponible — verificá que tu Space en Hugging Face esté activo o iniciá Iniciar_Marianflix_Web.bat en tu PC.");
         }
         if (e && e.name === "AbortError") throw new Error("Tiempo de espera agotado conectando al servidor");
         throw e;
@@ -2789,7 +2792,7 @@
     async function apiPost(path, bodyObj, timeoutMs = 12000) {
       const url = path.startsWith("http") ? path : (API_BASE + path);
       if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API && Date.now() < cloudUnavailableUntil) {
-        throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
+        throw new Error("Servidor nube no disponible — verificá que tu Space en Hugging Face esté activo o iniciá Iniciar_Marianflix_Web.bat en tu PC.");
       }
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -2804,7 +2807,7 @@
       } catch (e) {
         if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API) {
           markCloudUnavailable();
-          throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
+          throw new Error("Servidor nube no disponible — verificá que tu Space en Hugging Face esté activo o iniciá Iniciar_Marianflix_Web.bat en tu PC.");
         }
         if (e && e.name === "AbortError") throw new Error("Tiempo de espera agotado conectando al servidor");
         throw e;
@@ -4244,12 +4247,12 @@
               </div>
               ${IS_STATIC_HOST ? `
               <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:6px;">
-                <div style="font-size:12px;color:#b8b8c8;">URL del Servidor Node.js (local http://localhost:3080 o Render — no pegar proxys acá):</div>
+                <div style="font-size:12px;color:#b8b8c8;">URL del Servidor Node.js (local http://localhost:3080 o Hugging Face — no pegar proxys acá):</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <input id="inpBackendUrl" type="text" class="search-input" style="flex:1;min-width:220px;" placeholder="http://localhost:3080" value="${escapeHtml(API_BASE)}" />
                   <button class="pill active" onclick="saveBackendApiBase(false)">Conectar Servidor</button>
                   <button class="pill" onclick="document.getElementById('inpBackendUrl').value='http://localhost:3080';saveBackendApiBase(false);">Usar Local (:3080)</button>
-                  <button class="pill" onclick="saveBackendApiBase(true)">Usar Render</button>
+                  <button class="pill" onclick="saveBackendApiBase(true)">Usar Nube (HF)</button>
                 </div>
               </div>` : ""}
             </div>
@@ -5672,13 +5675,13 @@
       } catch (e) {
         const msg = (e && e.message) ? e.message : "Error de conexión";
         document.getElementById("playerTitle").textContent = state.cloudSuspended
-          ? "Nube Render pausada (503)"
+          ? "Servidor nube no disponible"
           : ("Sin sesión VOD activa (" + msg + ")");
         const el = document.getElementById("nfToast");
         if (el) {
           clearTimeout(el._t);
           el.textContent = state.cloudSuspended
-            ? "⚠ Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC para ver VOD."
+            ? "⚠ Servidor nube no disponible — verificá Hugging Face (Docker) o iniciá Iniciar_Marianflix_Web.bat en tu PC."
             : "⚠ No se pudo iniciar: sesión VOD inactiva o proxy sin respuesta. Revisá Ajustes.";
           el.style.display = "block";
         }
@@ -5826,7 +5829,7 @@
           const toastEl = document.getElementById("nfToast");
           if (toastEl) {
             clearTimeout(toastEl._t);
-            toastEl.textContent = "⚠ Canal HTTP: requiere servidor Node.js activo (Iniciar_Marianflix_Web.bat o Render/Koyeb)";
+            toastEl.textContent = "⚠ Canal HTTP: requiere servidor Node.js activo (Hugging Face Docker o Iniciar_Marianflix_Web.bat)";
             toastEl.style.display = "block";
           }
           return;

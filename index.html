@@ -2297,6 +2297,16 @@
     let cloudUnavailableUntil = 0;
     let localProbeTriggered = false;
     let API_BASE = (() => {
+      try {
+        const qp = new URLSearchParams(location.search).get("api");
+        if (qp) {
+          const clean = qp.trim().replace(/\/+$/, "");
+          if (/^https?:\/\//i.test(clean) && !clean.includes("@")) {
+            localStorage.setItem("mf_web_api_base", clean);
+            return clean;
+          }
+        }
+      } catch (_) {}
       const saved = (localStorage.getItem("mf_web_api_base") || "").trim();
       // Never allow proxy URLs with credentials (user:pass@host) as API_BASE, and always use same-origin on Render/Node
       if (saved.includes("@") || !IS_STATIC_HOST) {
@@ -2344,7 +2354,8 @@
       upcomingItems: [],
       upcomingFilter: "all",
       upcomingLoading: false,
-      cloudSuspended: false
+      cloudSuspended: false,
+      cloudBannerDismissed: false
     };
 
     function isBackgroundAllowed() {
@@ -2711,32 +2722,38 @@
       return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
     }
 
+    function markCloudUnavailable() {
+      const changed = !state.cloudSuspended;
+      state.cloudSuspended = true;
+      cloudUnavailableUntil = Date.now() + 180000;
+      updateTopbarConnDot();
+      if (changed) render();
+    }
+
+    function renderCloudStatusBanner() {
+      if (!IS_STATIC_HOST || !state.cloudSuspended || state.cloudBannerDismissed) return "";
+      return `
+        <div style="margin:12px 18px 4px;padding:12px 16px;border-radius:14px;background:rgba(19,31,58,0.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(140,234,255,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;z-index:20;position:relative;">
+          <div style="flex:1;min-width:240px;font-size:13px;line-height:1.4;color:#e6f4ff;">
+            <strong style="color:#ffd54f;">⚠ Servidor nube (Render) suspendido (503)</strong> — TV en Vivo funciona en modo directo HTTPS. Para Películas, Series y todos los canales, iniciá <code>Iniciar_Marianflix_Web.bat</code> en tu PC o configurá un servidor Node.js activo.
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="pill active" style="padding:6px 12px;font-size:12px;" onclick="probeLocalBackend(false)">🔌 Detectar PC local (:3080)</button>
+            <button class="pill" style="padding:6px 12px;font-size:12px;" onclick="switchSection('settings')">⚙ Configurar servidor</button>
+            <button class="pill" style="padding:6px 10px;font-size:12px;" onclick="state.cloudBannerDismissed=true;render();" title="Ocultar aviso">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
     async function parseJsonSafe(res) {
       const txt = await res.text();
       if (res.status === 503 || /Service Suspended/i.test(txt)) {
-        state.cloudSuspended = true;
-        cloudUnavailableUntil = Date.now() + 180000;
-        updateTopbarConnDot();
-        if (IS_STATIC_HOST && API_BASE === DEFAULT_CLOUD_API && !localProbeTriggered) {
-          localProbeTriggered = true;
-          fetch("http://localhost:3080/api/session-status")
-            .then(r => r.ok ? r.json() : null)
-            .then(loc => {
-              if (loc && typeof loc === "object") {
-                API_BASE = "http://localhost:3080";
-                state.cloudSuspended = false;
-                cloudUnavailableUntil = 0;
-                state.sessionStatus = loc;
-                updateTopbarConnDot();
-                render();
-              }
-            })
-            .catch(() => {});
-        }
+        markCloudUnavailable();
       }
       if (/^\s*</.test(txt)) {
         throw new Error(state.cloudSuspended
-          ? "Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC para ver VOD."
+          ? "Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes."
           : "El servidor devolvió HTML en lugar de API JSON. Asegurate de tener corriendo server.js (Iniciar_Marianflix_Web.bat) y configurada su URL en Ajustes.");
       }
       let data = {};
@@ -2750,7 +2767,7 @@
     async function apiGet(path, timeoutMs = 8000) {
       const url = path.startsWith("http") ? path : (API_BASE + path);
       if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API && Date.now() < cloudUnavailableUntil) {
-        throw new Error("Nube Render pausada (503)");
+        throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
       }
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -2758,6 +2775,10 @@
         const res = await fetch(url, { signal: ctrl.signal });
         return await parseJsonSafe(res);
       } catch (e) {
+        if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API) {
+          markCloudUnavailable();
+          throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
+        }
         if (e && e.name === "AbortError") throw new Error("Tiempo de espera agotado conectando al servidor");
         throw e;
       } finally {
@@ -2768,7 +2789,7 @@
     async function apiPost(path, bodyObj, timeoutMs = 12000) {
       const url = path.startsWith("http") ? path : (API_BASE + path);
       if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API && Date.now() < cloudUnavailableUntil) {
-        throw new Error("Nube Render pausada (503)");
+        throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
       }
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -2781,11 +2802,97 @@
         });
         return await parseJsonSafe(res);
       } catch (e) {
+        if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API) {
+          markCloudUnavailable();
+          throw new Error("Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC o configurá otro servidor en Ajustes.");
+        }
         if (e && e.name === "AbortError") throw new Error("Tiempo de espera agotado conectando al servidor");
         throw e;
       } finally {
         clearTimeout(t);
       }
+    }
+
+    function loadLiveApiFeeds() {
+      apiGet("/api/live-categories", 5000).then(cRes => {
+        if (cRes && cRes.categories && cRes.categories.length) {
+          const mergedCats = [];
+          const seenIds = new Set();
+          [...cRes.categories, ...state.liveCategories].forEach(c => {
+            const cid = String(c.id);
+            if (!seenIds.has(cid)) {
+              seenIds.add(cid);
+              mergedCats.push({ id: cid, name: c.name === "ChannelList" ? "Todos" : c.name });
+            }
+          });
+          state.liveCategories = mergedCats;
+          render();
+        }
+      }).catch(() => {});
+
+      apiGet("/api/live-channels?columnId=__ALL_MERGED__", 6000).then(chRes => {
+        if (chRes && Array.isArray(chRes.channels) && chRes.channels.length) {
+          state.allLiveChannels = chRes.channels;
+          state.liveChannels = filterLiveLocal(state.selectedLiveCat, chRes.channels);
+          state.liveLoadedFromApi = true;
+          render();
+        }
+      }).catch(() => {});
+
+      apiGet("/api/home?root=featured", 12000).then(fRes => {
+        if (fRes && fRes.items && fRes.items.length) {
+          state.featured = fRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
+          writeWebCatalogCache("featured", state.featured);
+          render();
+        }
+      }).catch(() => {});
+
+      apiGet("/api/home?root=movies", 15000).then(mRes => {
+        if (mRes && mRes.items && mRes.items.length) {
+          state.movies = mRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
+          writeWebCatalogCache("movies", state.movies);
+          render();
+        }
+      }).catch(() => {});
+
+      apiGet("/api/home?root=series", 15000).then(sRes => {
+        if (sRes && sRes.items && sRes.items.length) {
+          state.series = sRes.items.map(x => normalizeItem(x, "series")).filter(Boolean);
+          writeWebCatalogCache("series", state.series);
+          render();
+        }
+      }).catch(() => {});
+
+      apiGet("/api/custom-vod", 4000).then(cv => {
+        if (cv && Array.isArray(cv.items)) {
+          state.customVod = cv.items;
+          state.customM3uUrl = cv.m3uUrl || "";
+          render();
+        }
+      }).catch(() => {});
+    }
+
+    async function probeLocalBackend(silent = true) {
+      try {
+        const loc = await apiGet("http://localhost:3080/api/session-status", 2500);
+        if (loc && typeof loc === "object") {
+          API_BASE = "http://localhost:3080";
+          state.cloudSuspended = false;
+          state.cloudBannerDismissed = false;
+          cloudUnavailableUntil = 0;
+          state.sessionStatus = loc;
+          if (loc.customM3uUrl) state.customM3uUrl = loc.customM3uUrl;
+          updateTopbarConnDot();
+          loadLiveApiFeeds();
+          render();
+          if (!silent) alert("✓ Conectado al servidor local en http://localhost:3080");
+          return true;
+        }
+      } catch (_) {}
+      if (!silent) {
+        alert("No se detectó el servidor local en http://localhost:3080.\n\nEjecutá Iniciar_Marianflix_Web.bat en tu PC para activar Películas, Series y todos los canales.");
+      }
+      return false;
     }
 
     async function initCatalog() {
@@ -2842,93 +2949,44 @@
         }
       }).catch(() => {});
 
-      function loadLiveApiFeeds() {
-        apiGet("/api/live-categories", 5000).then(cRes => {
-          if (cRes && cRes.categories && cRes.categories.length) {
-            const mergedCats = [];
-            const seenIds = new Set();
-            [...cRes.categories, ...state.liveCategories].forEach(c => {
-              const cid = String(c.id);
-              if (!seenIds.has(cid)) {
-                seenIds.add(cid);
-                mergedCats.push({ id: cid, name: c.name === "ChannelList" ? "Todos" : c.name });
-              }
-            });
-            state.liveCategories = mergedCats;
-            render();
+      if (!IS_STATIC_HOST) {
+        loadLiveApiFeeds();
+        apiGet("/api/session-status", 4500).then(st => {
+          if (st) {
+            state.sessionStatus = st;
+            state.cloudSuspended = false;
+            if (st.customM3uUrl) state.customM3uUrl = st.customM3uUrl;
+            updateTopbarConnDot();
+            if (state.section === "settings") render();
           }
-        }).catch(() => {});
-
-        apiGet("/api/live-channels?columnId=__ALL_MERGED__", 6000).then(chRes => {
-          if (chRes && Array.isArray(chRes.channels) && chRes.channels.length) {
-            state.allLiveChannels = chRes.channels;
-            state.liveChannels = filterLiveLocal(state.selectedLiveCat, chRes.channels);
-            state.liveLoadedFromApi = true;
-            render();
-          }
-        }).catch(() => {});
-
-        apiGet("/api/home?root=featured", 12000).then(fRes => {
-          if (fRes && fRes.items && fRes.items.length) {
-            state.featured = fRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
-            writeWebCatalogCache("featured", state.featured);
-            render();
-          }
-        }).catch(() => {});
-
-        apiGet("/api/home?root=movies", 15000).then(mRes => {
-          if (mRes && mRes.items && mRes.items.length) {
-            state.movies = mRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
-            writeWebCatalogCache("movies", state.movies);
-            render();
-          }
-        }).catch(() => {});
-
-        apiGet("/api/home?root=series", 15000).then(sRes => {
-          if (sRes && sRes.items && sRes.items.length) {
-            state.series = sRes.items.map(x => normalizeItem(x, "series")).filter(Boolean);
-            writeWebCatalogCache("series", state.series);
-            render();
-          }
-        }).catch(() => {});
-
-        apiGet("/api/custom-vod", 4000).then(cv => {
-          if (cv && Array.isArray(cv.items)) {
-            state.customVod = cv.items;
-            state.customM3uUrl = cv.m3uUrl || "";
-            render();
-          }
-        }).catch(() => {});
-      }
-
-      loadLiveApiFeeds();
-
-      apiGet("/api/session-status", 4500).then(st => {
-        if (st) {
-          state.sessionStatus = st;
-          state.cloudSuspended = false;
-          if (st.customM3uUrl) state.customM3uUrl = st.customM3uUrl;
+        }).catch(() => {
           updateTopbarConnDot();
           if (state.section === "settings") render();
-        }
-      }).catch(async () => {
-        if (IS_STATIC_HOST && API_BASE === DEFAULT_CLOUD_API) {
-          try {
-            const loc = await apiGet("http://localhost:3080/api/session-status", 2500);
-            if (loc) {
-              API_BASE = "http://localhost:3080";
-              state.cloudSuspended = false;
-              state.sessionStatus = loc;
-              updateTopbarConnDot();
-              loadLiveApiFeeds();
+        });
+      } else {
+        apiGet("/api/session-status", 4000).then(st => {
+          if (st) {
+            state.sessionStatus = st;
+            state.cloudSuspended = false;
+            cloudUnavailableUntil = 0;
+            if (st.customM3uUrl) state.customM3uUrl = st.customM3uUrl;
+            updateTopbarConnDot();
+            loadLiveApiFeeds();
+            if (state.section === "settings") render();
+          }
+        }).catch(async () => {
+          if (API_BASE === DEFAULT_CLOUD_API) {
+            const okLocal = await probeLocalBackend(true);
+            if (!okLocal) {
+              markCloudUnavailable();
               if (state.section === "settings") render();
-              return;
             }
-          } catch (_) {}
-        }
-        updateTopbarConnDot();
-        if (state.section === "settings") render();
-      });
+            return;
+          }
+          updateTopbarConnDot();
+          if (state.section === "settings") render();
+        });
+      }
     }
 
     setInterval(() => {
@@ -3344,6 +3402,7 @@
 
       return `
         ${heroHtml}
+        ${renderCloudStatusBanner()}
         ${hubsHtml}
         <div class="rows-container">
           ${continueHtml}
@@ -3378,6 +3437,7 @@
 
       return `
         <div class="browser-page">
+          ${renderCloudStatusBanner()}
           <div class="catalog-compact-bar">
             <div class="catalog-compact-title">
               <span>${escapeHtml(title)}</span>
@@ -3789,6 +3849,8 @@
       });
       if (q && chs.length > 1) {
         chs.sort((a, b) => scoreLiveChannel(a) - scoreLiveChannel(b));
+      } else if (!canUseServerProxy() && chs.length > 1) {
+        chs.sort((a, b) => (isDirectBrowserChannel(b) ? 1 : 0) - (isDirectBrowserChannel(a) ? 1 : 0));
       }
 
       const now = new Date();
@@ -3807,6 +3869,7 @@
 
       return `
         <div class="flow-page">
+          ${renderCloudStatusBanner()}
           <div class="flow-header">
             <div class="flow-brand">
               <span class="flow-badge">flow</span>
@@ -3915,6 +3978,7 @@
                         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(name)}</span>
                         ${isHd ? `<span class="flow-hd-tag">${/fhd/i.test(name) ? "FHD" : "HD"}</span>` : ""}
                         <span class="flow-sub-tag">${escapeHtml(shortSubCatTag(classifyWebSubCategory(ch)))}</span>
+                        ${!canUseServerProxy() && !isDirectBrowserChannel(ch) ? `<span class="flow-sub-tag" style="color:#ffd54f;border-color:rgba(255,213,79,0.4);">SERVIDOR</span>` : ""}
                       </div>
                       <div class="flow-epg-sub">${epg.range} • ${escapeHtml(epg.title)}</div>
                       <div class="flow-prog-bar"><div class="flow-prog-fill" style="width:${epg.pct}%"></div></div>
@@ -4016,14 +4080,14 @@
     }
 
     function clearWebWatchHistory() {
-      localStorage.removeItem(LS_PROG_KEY);
+      localStorage.removeItem("mf_web_progress");
       alert("Se borró el historial de 'Continuar viendo'.");
       render();
     }
 
     function clearWebFavorites() {
-      localStorage.removeItem(LS_FAV_KEY);
-      localStorage.removeItem(LS_LIVE_FAV_KEY);
+      localStorage.removeItem("mf_web_favs");
+      localStorage.removeItem("mf_web_live_favs");
       alert("Se borraron todos los favoritos.");
       render();
     }
@@ -4066,6 +4130,10 @@
       if (next) localStorage.setItem("mf_web_api_base", next);
       else localStorage.removeItem("mf_web_api_base");
       API_BASE = next;
+      state.cloudSuspended = false;
+      state.cloudBannerDismissed = false;
+      cloudUnavailableUntil = 0;
+      localProbeTriggered = false;
       alert(next ? ("Servidor configurado: " + next) : "Usando servidor del mismo origen.");
       initCatalog();
       render();
@@ -5636,14 +5704,24 @@
       const ch = state.liveChannels[nextIdx];
       startLivePlayback(ch.channelCode || ch.id, ch.name || ch.title || "Canal");
     }
+    function isDirectBrowserChannel(ch) {
+      const u = String((ch && ch.streamUrl) || "");
+      if (!u) return false;
+      if (typeof location !== "undefined" && location.protocol === "https:" && !/^https:\/\//i.test(u)) return false;
+      if (ch.needsProxy || ch.userAgent || ch.referrer) return false;
+      return true;
+    }
+
     function findWebBackupChannel(failedCode, failedName, excluded) {
       const norm = s => String(s || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
       const target = norm(failedName);
       if (!target) return null;
+      const proxyOk = canUseServerProxy();
       let best = null, bestScore = 0;
       for (const ch of state.liveChannels) {
         const code = ch.channelCode || ch.id;
         if (code === failedCode || excluded.has(code)) continue;
+        if (!proxyOk && !isDirectBrowserChannel(ch)) continue;
         const cand = norm(ch.name || ch.title);
         let score = 0;
         if (cand === target) score = 100;
@@ -5725,6 +5803,23 @@
           if (sessionSeq !== activePlayer.liveSessionSeq) return;
           rawLiveUrl = pb.streamUrl.startsWith("http") ? pb.streamUrl : (API_BASE + pb.streamUrl);
           isPortalResolved = true;
+        }
+
+        if (!canUseServerProxy() && typeof location !== "undefined" && location.protocol === "https:" && /^http:\/\//i.test(rawLiveUrl)) {
+          const backup = findWebBackupChannel(code, name, excluded);
+          if (backup) {
+            excluded.add(String(code));
+            showSeekToast("↻ Usando señal HTTPS directa: " + (backup.name || backup.title || "Alternativa"));
+            return startLivePlayback(backup.channelCode || backup.id, backup.name || backup.title || name, excluded);
+          }
+          document.getElementById("playerTitle").textContent = "⚠ Canal HTTP: requiere servidor Node.js activo";
+          const toastEl = document.getElementById("nfToast");
+          if (toastEl) {
+            clearTimeout(toastEl._t);
+            toastEl.textContent = "⚠ Canal HTTP: requiere servidor Node.js activo (Iniciar_Marianflix_Web.bat o Render/Koyeb)";
+            toastEl.style.display = "block";
+          }
+          return;
         }
 
         const video = document.getElementById("videoEl");

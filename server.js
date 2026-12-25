@@ -285,6 +285,7 @@ function sendJson(res, status, payload) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Private-Network": "true",
     "Cache-Control": "no-store"
   });
   res.end(body);
@@ -1046,6 +1047,7 @@ async function buildUpcomingPayload() {
 }
 
 const server = http.createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Private-Network", "true");
   const parsed = url.parse(req.url, true);
   const pathname = parsed.pathname || "/";
   const livePool = getLocalTvPlusChannels();
@@ -1055,7 +1057,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "*"
+      "Access-Control-Allow-Headers": "*",
+      "Access-Control-Allow-Private-Network": "true"
     });
     return res.end();
   }

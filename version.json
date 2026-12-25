@@ -1,8 +1,8 @@
 {
-  "versionCode": 220,
-  "versionName": "2.2.0",
+  "versionCode": 230,
+  "versionName": "2.3.0",
   "apkUrl": "https://github.com/mpdesingmultimedial-wq/Marianflix/releases/latest/download/Marianflix.apk",
-  "notes": "Fix de navegación D-pad en Inicio, actualización de Continuar viendo al volver, versión visible en pantalla y actualizador automático en la app.",
+  "notes": "Corrección de contraseña de proxy con '+', detección inmediata de proxy 407 y conexión autónoma rápida por semillas (sin depender de Oxylabs) + mejoras de DNS DoH.",
   "force": false,
-  "sha256": "9e6c3914e5d31b1615a09853f796a0c88a0dbaa88dfabacc01a0add9a9f5419d"
+  "sha256": "7b1226eae67bb84daa8fe272f8c6fa9cb1c264e29dc5fa9285573049d35a5428"
 }

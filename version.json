@@ -1,0 +1,8 @@
+﻿{
+  "versionCode": 220,
+  "versionName": "2.2.0",
+  "apkUrl": "https://github.com/mpdesingmultimedial-wq/Marianflix/releases/latest/download/Marianflix.apk",
+  "notes": "Fix de navegación D-pad en Inicio, actualización de Continuar viendo al volver, versión visible en pantalla y actualizador automático en la app.",
+  "force": false,
+  "sha256": "9e6c3914e5d31b1615a09853f796a0c88a0dbaa88dfabacc01a0add9a9f5419d"
+}

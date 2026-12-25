@@ -2988,15 +2988,15 @@
             if (state.section === "settings") render();
           }
         }).catch(async () => {
-          if (API_BASE === DEFAULT_CLOUD_API) {
+          if (API_BASE !== "http://localhost:3080") {
             const okLocal = await probeLocalBackend(true);
-            if (!okLocal) {
-              markCloudUnavailable();
-              if (state.section === "settings") render();
-            }
-            return;
+            if (okLocal) return;
           }
-          updateTopbarConnDot();
+          if (API_BASE === DEFAULT_CLOUD_API) {
+            markCloudUnavailable();
+          } else {
+            updateTopbarConnDot();
+          }
           if (state.section === "settings") render();
         });
       }

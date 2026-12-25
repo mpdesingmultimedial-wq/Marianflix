@@ -2294,6 +2294,8 @@
     ];
     const IS_STATIC_HOST = (location.protocol === "file:" || location.hostname.endsWith(".github.io"));
     const DEFAULT_CLOUD_API = "https://marianflix.onrender.com";
+    let cloudUnavailableUntil = 0;
+    let localProbeTriggered = false;
     let API_BASE = (() => {
       const saved = (localStorage.getItem("mf_web_api_base") || "").trim();
       // Never allow proxy URLs with credentials (user:pass@host) as API_BASE, and always use same-origin on Render/Node
@@ -2351,6 +2353,28 @@
     function setBackgroundAllowed(allow) {
       localStorage.setItem("mf_allow_background", allow ? "1" : "0");
       render();
+    }
+    function isAutoPreviewEnabled() {
+      return localStorage.getItem("mf_web_auto_preview") === "1";
+    }
+    function setAutoPreviewEnabled(allow) {
+      localStorage.setItem("mf_web_auto_preview", allow ? "1" : "0");
+      if (!allow) stopLivePreview();
+      render();
+    }
+    function readWebCatalogCache(key) {
+      try {
+        const arr = JSON.parse(localStorage.getItem("mf_web_cache_" + key) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+    function writeWebCatalogCache(key, items) {
+      if (!Array.isArray(items) || !items.length) return;
+      try {
+        localStorage.setItem("mf_web_cache_" + key, JSON.stringify(items.slice(0, 200)));
+      } catch (_) {}
     }
     function updateTopbarConnDot() {
       const dot = document.getElementById("topbarConnDot");
@@ -2691,10 +2715,29 @@
       const txt = await res.text();
       if (res.status === 503 || /Service Suspended/i.test(txt)) {
         state.cloudSuspended = true;
+        cloudUnavailableUntil = Date.now() + 180000;
         updateTopbarConnDot();
+        if (IS_STATIC_HOST && API_BASE === DEFAULT_CLOUD_API && !localProbeTriggered) {
+          localProbeTriggered = true;
+          fetch("http://localhost:3080/api/session-status")
+            .then(r => r.ok ? r.json() : null)
+            .then(loc => {
+              if (loc && typeof loc === "object") {
+                API_BASE = "http://localhost:3080";
+                state.cloudSuspended = false;
+                cloudUnavailableUntil = 0;
+                state.sessionStatus = loc;
+                updateTopbarConnDot();
+                render();
+              }
+            })
+            .catch(() => {});
+        }
       }
       if (/^\s*</.test(txt)) {
-        throw new Error("El servidor devolvió HTML en lugar de API JSON. Asegurate de tener corriendo server.js (Iniciar_Marianflix_Web.bat) y configurada su URL en Ajustes.");
+        throw new Error(state.cloudSuspended
+          ? "Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC para ver VOD."
+          : "El servidor devolvió HTML en lugar de API JSON. Asegurate de tener corriendo server.js (Iniciar_Marianflix_Web.bat) y configurada su URL en Ajustes.");
       }
       let data = {};
       try { data = JSON.parse(txt || "{}"); } catch (_) {
@@ -2706,6 +2749,9 @@
 
     async function apiGet(path, timeoutMs = 8000) {
       const url = path.startsWith("http") ? path : (API_BASE + path);
+      if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API && Date.now() < cloudUnavailableUntil) {
+        throw new Error("Nube Render pausada (503)");
+      }
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -2721,6 +2767,9 @@
 
     async function apiPost(path, bodyObj, timeoutMs = 12000) {
       const url = path.startsWith("http") ? path : (API_BASE + path);
+      if (!path.startsWith("http") && API_BASE === DEFAULT_CLOUD_API && Date.now() < cloudUnavailableUntil) {
+        throw new Error("Nube Render pausada (503)");
+      }
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -2740,9 +2789,12 @@
     }
 
     async function initCatalog() {
-      state.featured = (SNAP.featured || []).map(x => normalizeItem(x, "movie")).filter(Boolean);
-      state.movies = (SNAP.movies || []).map(x => normalizeItem(x, "movie")).filter(Boolean);
-      state.series = (SNAP.series || []).map(x => normalizeItem(x, "series")).filter(Boolean);
+      const cFeat = readWebCatalogCache("featured");
+      const cMov = readWebCatalogCache("movies");
+      const cSer = readWebCatalogCache("series");
+      state.featured = (cFeat.length ? cFeat : (SNAP.featured || [])).map(x => normalizeItem(x, "movie")).filter(Boolean);
+      state.movies = (cMov.length ? cMov : (SNAP.movies || [])).map(x => normalizeItem(x, "movie")).filter(Boolean);
+      state.series = (cSer.length ? cSer : (SNAP.series || [])).map(x => normalizeItem(x, "series")).filter(Boolean);
       state.liveCategories = [
         { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
         { id: "__ARGENTINA__", name: "Argentina" },
@@ -2816,23 +2868,26 @@
           }
         }).catch(() => {});
 
-        apiGet("/api/home?root=featured", 10000).then(fRes => {
+        apiGet("/api/home?root=featured", 12000).then(fRes => {
           if (fRes && fRes.items && fRes.items.length) {
             state.featured = fRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
+            writeWebCatalogCache("featured", state.featured);
             render();
           }
         }).catch(() => {});
 
-        apiGet("/api/home?root=movies", 12000).then(mRes => {
+        apiGet("/api/home?root=movies", 15000).then(mRes => {
           if (mRes && mRes.items && mRes.items.length) {
             state.movies = mRes.items.map(x => normalizeItem(x, "movie")).filter(Boolean);
+            writeWebCatalogCache("movies", state.movies);
             render();
           }
         }).catch(() => {});
 
-        apiGet("/api/home?root=series", 12000).then(sRes => {
+        apiGet("/api/home?root=series", 15000).then(sRes => {
           if (sRes && sRes.items && sRes.items.length) {
             state.series = sRes.items.map(x => normalizeItem(x, "series")).filter(Boolean);
+            writeWebCatalogCache("series", state.series);
             render();
           }
         }).catch(() => {});
@@ -2877,11 +2932,15 @@
     }
 
     setInterval(() => {
-      if (state.section === "home" && !document.hidden) {
-        state.heroIndex = (state.heroIndex + 1) % 5;
-        render();
-      }
-    }, 8000);
+      if (state.section !== "home" || document.hidden) return;
+      const pModal = document.getElementById("playerModal");
+      const dModal = document.getElementById("detailModal");
+      if ((pModal && pModal.classList.contains("open")) || (dModal && dModal.classList.contains("open"))) return;
+      const mainEl = document.getElementById("appRoot");
+      if (mainEl && mainEl.scrollTop > 180) return;
+      state.heroIndex = (state.heroIndex + 1) % 5;
+      render();
+    }, 15000);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && !isBackgroundAllowed()) {
@@ -3510,7 +3569,7 @@
     }
 
     function scheduleLivePreview(code) {
-      if (!code || state.section !== "live" || state.liveTab !== 0) {
+      if (!isAutoPreviewEnabled() || !code || state.section !== "live" || state.liveTab !== 0) {
         stopLivePreview();
         return;
       }
@@ -3871,11 +3930,11 @@
               <aside class="flow-preview-card">
                 <div class="flow-preview-screen" onclick="stopLivePreview();startLivePlayback('${escapeHtml(activeCode)}', '${escapeHtml(activeName)}')">
                   <img src="${escapeHtml(activeLogo)}" alt="${escapeHtml(activeName)}" onerror="this.style.opacity=0.2" />
-                  <video id="previewVideoEl" autoplay playsinline ${previewMuted ? "muted" : ""}></video>
+                  ${isAutoPreviewEnabled() ? `<video id="previewVideoEl" autoplay playsinline ${previewMuted ? "muted" : ""}></video>` : ""}
                   <span style="position:absolute;top:10px;left:10px;z-index:4;background:#00e5b4;color:#041411;font-weight:900;font-size:11px;padding:3px 8px;border-radius:4px;">● EN VIVO</span>
                   <span style="position:absolute;top:10px;right:10px;z-index:4;background:rgba(10,14,20,0.85);color:#00e5b4;font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px;">CH ${activeNum}</span>
-                  <button id="previewMuteBtn" class="flow-preview-mute" onclick="togglePreviewMute(event)">${previewMuted ? "🔇 Sonido" : "🔊 Sonido"}</button>
-                  <span class="flow-preview-expand">⛶ Clic para agrandar</span>
+                  ${isAutoPreviewEnabled() ? `<button id="previewMuteBtn" class="flow-preview-mute" onclick="togglePreviewMute(event)">${previewMuted ? "🔇 Sonido" : "🔊 Sonido"}</button>` : ""}
+                  <span class="flow-preview-expand">${isAutoPreviewEnabled() ? "⛶ Clic para agrandar" : "▶ Clic para reproducir en vivo"}</span>
                 </div>
                 <h2 style="font-size:22px;font-weight:900;color:#fff;">${escapeHtml(activeName)}</h2>
                 <div style="font-size:13px;color:#9eb0c2;">Categoría: ${escapeHtml(activeCat ? activeCat.name : "En Vivo")} • Señal en directo</div>
@@ -4086,6 +4145,15 @@
                 <button class="pill ${bgAllow ? 'active' : ''}" onclick="setBackgroundAllowed(${!bgAllow})">
                   ${bgAllow ? '✓ Permitido — Tocar para bloquear segundo plano' : 'Activar ejecución en segundo plano'}
                 </button>
+              </div>
+              <div style="margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:14px;font-weight:800;color:#fff;">📺 Vista previa automática en TV en Vivo</div>
+                <div style="font-size:12px;color:#b8c8dc;">Desactivada por defecto para máxima estabilidad (igual que el APK).</div>
+                <div>
+                  <button class="pill ${isAutoPreviewEnabled() ? 'active' : ''}" onclick="setAutoPreviewEnabled(${!isAutoPreviewEnabled()})">
+                    ${isAutoPreviewEnabled() ? '✓ Vista previa activa — Tocar para desactivar' : 'Activar vista previa automática'}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -5525,11 +5593,15 @@
         }, 3000);
       } catch (e) {
         const msg = (e && e.message) ? e.message : "Error de conexión";
-        document.getElementById("playerTitle").textContent = "Sin sesión VOD activa (" + msg + ")";
+        document.getElementById("playerTitle").textContent = state.cloudSuspended
+          ? "Nube Render pausada (503)"
+          : ("Sin sesión VOD activa (" + msg + ")");
         const el = document.getElementById("nfToast");
         if (el) {
           clearTimeout(el._t);
-          el.textContent = "⚠ No se pudo iniciar: sesión VOD inactiva o proxy sin respuesta. Revisá Ajustes.";
+          el.textContent = state.cloudSuspended
+            ? "⚠ Nube Render pausada (503) — iniciá Iniciar_Marianflix_Web.bat en tu PC para ver VOD."
+            : "⚠ No se pudo iniciar: sesión VOD inactiva o proxy sin respuesta. Revisá Ajustes.";
           el.style.display = "block";
         }
       }
@@ -5588,7 +5660,10 @@
       return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
     function canUseServerProxy() {
-      return Boolean(API_BASE) || (typeof location !== "undefined" && /^https?:$/i.test(location.protocol));
+      if (!IS_STATIC_HOST) return true;
+      if (!API_BASE) return false;
+      if (API_BASE === DEFAULT_CLOUD_API && (state.cloudSuspended || Date.now() < cloudUnavailableUntil)) return false;
+      return true;
     }
     function buildLiveProxyUrl(streamUrl, chObj) {
       const base = API_BASE || "";

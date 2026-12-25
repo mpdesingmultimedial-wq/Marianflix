@@ -582,27 +582,50 @@ function mapShelveAsset(a, defaultKind, rowLabel) {
   };
 }
 
+const SHELVE_CACHE_TTL_MS = 10 * 60 * 1000;
+const shelveCache = new Map();
+const shelveInflight = new Map();
+const homeMergedCache = new Map();
+
 function fetchShelve(columnId, pageNum, pageSize, defaultKind, rowLabel) {
-  return new Promise((resolve) => {
+  const col = Number(columnId);
+  const pg = pageNum || 1;
+  const ps = pageSize || 100;
+  const key = `${col}:${pg}:${ps}`;
+  const cached = shelveCache.get(key);
+  if (cached && cached.items.length > 0 && (Date.now() - cached.at) < SHELVE_CACHE_TTL_MS) {
+    return Promise.resolve({ items: cached.items, total: cached.total, cached: true });
+  }
+  const inflight = shelveInflight.get(key);
+  if (inflight) return inflight;
+
+  const p = new Promise((resolve) => {
     magis.call(
       "v3/getShelveData",
       {
-        columnId: Number(columnId),
+        columnId: col,
         columnType: "2",
-        pageSize: pageSize || 100,
-        pageNum: pageNum || 1,
+        pageSize: ps,
+        pageNum: pg,
         numDisplay: null,
         encryptVersion: 0
       },
       (err, data) => {
+        shelveInflight.delete(key);
         if (err || !data || !Array.isArray(data.assetList)) {
           return resolve({ items: [], total: 0 });
         }
         const items = data.assetList.map(a => mapShelveAsset(a, defaultKind, rowLabel)).filter(Boolean);
-        resolve({ items, total: data.assetListTotalSize || items.length });
+        const result = { items, total: data.assetListTotalSize || items.length };
+        if (items.length > 0) {
+          shelveCache.set(key, { at: Date.now(), items, total: result.total });
+        }
+        resolve(result);
       }
     );
   });
+  shelveInflight.set(key, p);
+  return p;
 }
 
 // Load Custom VOD M3U backup list (shared across Web & Roku when portal VOD is paused)
@@ -1175,42 +1198,85 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  // API: Home catalog (featured, movies, series) enriched with real v3/getShelveData 2026 + All sorted by newest releaseDate
+  // API: Home catalog (featured, movies, series) with 10-min cache + parallel deduplicated v3/getShelveData p1
   if (pathname === "/api/home") {
     const root = parsed.query.root || "movies";
     const page = parseInt(parsed.query.page, 10) || 1;
-    return magis.home(root, page, async (err, data) => {
-      if (err) return sendJson(res, 500, { error: err.message });
-      if (root === "movies" || root === "series") {
-        const map = SHELF_IDS[root];
-        const defKind = root === "series" ? "series" : "movie";
-        const tasks = [
-          fetchShelve(map["2026"], 1, 100, defKind, "2026"),
-          fetchShelve(map["2026"], 2, 100, defKind, "2026"),
-          fetchShelve(map["all"], 1, 100, defKind, ""),
-          fetchShelve(map["all"], 2, 100, defKind, "")
-        ];
-        if (root === "movies" && map["2026_teatrales"]) {
-          tasks.push(fetchShelve(map["2026_teatrales"], 1, 100, defKind, "2026"));
-        }
-        const results = await Promise.all(tasks);
+    const hKey = `${root}:${page}`;
+    const hCached = homeMergedCache.get(hKey);
+    if (hCached && hCached.items.length > 0 && (Date.now() - hCached.at) < SHELVE_CACHE_TTL_MS) {
+      return sendJson(res, 200, { root, pageNum: page, items: hCached.items, cached: true });
+    }
+    const sortByRelease = (mapObj) => Array.from(mapObj.values()).sort((a, b) => {
+      const da = String(a.releaseDate || a.year || "");
+      const db = String(b.releaseDate || b.year || "");
+      return db.localeCompare(da);
+    });
+
+    if (root === "featured") {
+      return Promise.all([
+        fetchShelve(76264, 1, 100, "movie", "2026"),
+        fetchShelve(79105, 1, 100, "movie", "2026"),
+        fetchShelve(76237, 1, 100, "series", "2026")
+      ]).then((results) => {
         const merged = new Map();
-        // Add v3/getShelveData items first so exact releaseDate (e.g. 2026-11-18) is preserved
         results.forEach(r => {
           (r.items || []).forEach(it => {
             if (it && it.id && !merged.has(it.id)) merged.set(it.id, it);
           });
         });
-        (data.items || []).forEach(it => {
+        if (merged.size > 0) {
+          const sorted = sortByRelease(merged);
+          homeMergedCache.set(hKey, { at: Date.now(), items: sorted });
+          return sendJson(res, 200, { root, pageNum: page, items: sorted });
+        }
+        magis.home(root, page, (err, data) => {
+          if (err) return sendJson(res, 500, { error: err.message });
+          const items = (data && Array.isArray(data.items)) ? data.items : [];
+          if (items.length > 0) homeMergedCache.set(hKey, { at: Date.now(), items });
+          sendJson(res, 200, data);
+        });
+      });
+    }
+
+    if (root === "movies" || root === "series") {
+      const map = SHELF_IDS[root];
+      const defKind = root === "series" ? "series" : "movie";
+      const homePromise = new Promise((resolve) => {
+        magis.home(root, page, (err, data) => resolve(err ? { items: [] } : (data || { items: [] })));
+      });
+      const tasks = [
+        homePromise,
+        fetchShelve(map["2026"], 1, 100, defKind, "2026"),
+        fetchShelve(map["all"], 1, 100, defKind, "")
+      ];
+      if (root === "movies" && map["2026_teatrales"]) {
+        tasks.push(fetchShelve(map["2026_teatrales"], 1, 100, defKind, "2026"));
+      }
+      return Promise.all(tasks).then((results) => {
+        const homeData = results[0] || { items: [] };
+        const shelveResults = results.slice(1);
+        const merged = new Map();
+        // Add v3/getShelveData items first so exact releaseDate (e.g. 2026-11-18) is preserved
+        shelveResults.forEach(r => {
+          (r.items || []).forEach(it => {
+            if (it && it.id && !merged.has(it.id)) merged.set(it.id, it);
+          });
+        });
+        (homeData.items || []).forEach(it => {
           if (it && it.id && !merged.has(it.id)) merged.set(it.id, it);
         });
-        const sorted = Array.from(merged.values()).sort((a, b) => {
-          const da = String(a.releaseDate || a.year || "");
-          const db = String(b.releaseDate || b.year || "");
-          return db.localeCompare(da);
-        });
+        if (merged.size === 0) {
+          return sendJson(res, 500, { error: "No se pudo cargar el catálogo desde el portal" });
+        }
+        const sorted = sortByRelease(merged);
+        homeMergedCache.set(hKey, { at: Date.now(), items: sorted });
         return sendJson(res, 200, { root, pageNum: page, items: sorted });
-      }
+      });
+    }
+
+    return magis.home(root, page, (err, data) => {
+      if (err) return sendJson(res, 500, { error: err.message });
       sendJson(res, 200, data);
     });
   }
@@ -1518,8 +1584,7 @@ const server = http.createServer((req, res) => {
   if (pathname === "/api/session-status") {
     const st = magis.seedStatus ? magis.seedStatus() : {};
     const lastErr = (magis.session && magis.session.lastError) || "";
-    const hasFatalErr = /portal100024|portal200001|aaa100027|aaa100028|socket hang up|timeout|sin semilla|rechaz/i.test(lastErr);
-    const isActuallyReady = !!(magis.session && magis.session.ready && !hasFatalErr);
+    const isActuallyReady = !!(magis.session && magis.session.ready && magis.session.userId && magis.session.userToken);
     return sendJson(res, 200, {
       ready: isActuallyReady,
       usesSeed: !!(magis.session && magis.session.usesSeed),

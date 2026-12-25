@@ -35,7 +35,7 @@ var crypto = require("crypto"),
   FIXED_RESERVE1 = "583442714b345572434a4d5769637461545a735936413d3d",
   FIXED_DRM_ID = "0iSGEyv2EqiS/nqI/I3hqdu12irw5Q3/uqrWvRFx9bM=",
   UA_CDN = "Ranger/4.9.4-17294ac0",
-  RATE_MS = 450,
+  RATE_MS = 80,
   TREE_TTL = 6e5,
   SEARCH_TTL = 18e4,
   SLB_TTL = 3e5,
@@ -285,9 +285,17 @@ function deviceDict() {
   );
 }
 var preferredHost = "",
-  HOST_TIMEOUT = 6e3,
+  preferredScheme = "http",
+  HOST_TIMEOUT = 5e3,
   HOST_HEDGE = 1500,
   HTTP_FALLBACK_DELAY = 1200;
+function shouldUseManualProxy(endpoint) {
+  return Boolean(manualProxyUrl) && (
+    endpoint === "v3/snToken" ||
+    endpoint === "v8/active" ||
+    endpoint === "v8/login"
+  );
+}
 function hostOrder() {
   var e = [];
   preferredHost && e.push(preferredHost);
@@ -303,7 +311,7 @@ function post(e, r, t) {
     return t(new Error(e + ": error cifrando cuerpo: " + r.message));
   }
   var baseHosts = hostOrder(),
-    s = baseHosts.concat(baseHosts.slice(0, 6)),
+    s = baseHosts.slice(0, 5),
     a = 0,
     o = 0,
     i = !1,
@@ -500,6 +508,7 @@ function post(e, r, t) {
                     return c(d);
                   }
                   ((preferredHost = r),
+                    (preferredScheme = a ? "http" : "https"),
                     a &&
                       console.log(
                         "[magis] portal respondió por HTTP plano en " +
@@ -573,7 +582,7 @@ function post(e, r, t) {
           try {
             dnsx.clearCache(r);
           } catch (ce) {}
-          if (!a && s)
+          if (s)
             try {
               s();
             } catch (e) {}
@@ -588,16 +597,16 @@ function post(e, r, t) {
           HOSTS.splice(gIdx, 1);
           HOSTS.push(r);
         }
-        if (!a && s)
+        if (s)
           try {
             s();
           } catch (e) {}
         (o--, f());
       }
     }
-    // Match APK (MagisSession.kt): only v8/active uses the manual HTTP proxy;
-    // all other endpoints (snToken, catalog, detail, startPlayVOD) connect directly!
-    if (manualProxyUrl && e === "v8/active") {
+    // Match APK (MagisSession.kt): route activation/login endpoints through manualProxyUrl
+    // so v3/snToken and v8/active share the same proxy exit IP (prevents portal100024).
+    if (shouldUseManualProxy(e)) {
       openViaManualProxy(r, a ? 80 : 443, a, u, dispatchReq, function (err) {
         if (!i) { l = err; o--; f(); }
       });
@@ -612,18 +621,21 @@ function post(e, r, t) {
   function p() {
     if (!(i || a >= s.length)) {
       var hName = s[a++],
-        r = !1,
-        t = null;
-      if (manualProxyUrl && e === "v8/active") {
-        // Match APK MagisTransport.postViaProxy: send plain HTTP via proxy immediately
+        r = !1;
+      if (shouldUseManualProxy(e)) {
         o += 1;
         m(hName, "http");
       } else {
-        ((o += 2), (t = setTimeout(n, HTTP_FALLBACK_DELAY)), m(hName, "https", n));
+        var firstScheme = preferredScheme === "https" ? "https" : "http";
+        var altScheme = firstScheme === "http" ? "https" : "http";
+        o += 1;
+        m(hName, firstScheme, function () {
+          if (r || i) return;
+          r = !0;
+          o += 1;
+          m(hName, altScheme);
+        });
       }
-    }
-    function n() {
-      r || i || ((r = !0), t && (clearTimeout(t), (t = null)), m(hName, "http"));
     }
   }
   (p(),
@@ -1368,11 +1380,9 @@ function home(e, r, t) {
       function (s, a) {
         if (s) return t(s);
         var o = itemsFromTree(a, e);
-        enrichCatalog(e, o, function (enriched) {
-          ((treeCache[n] = { at: Date.now(), items: enriched }),
-            pruneCache(treeCache, 12, TREE_TTL),
-            t(null, { root: e, pageNum: r, items: enriched, cached: !1 }));
-        });
+        ((treeCache[n] = { at: Date.now(), items: o }),
+          pruneCache(treeCache, 12, TREE_TTL),
+          t(null, { root: e, pageNum: r, items: o, cached: !1 }));
       }
     );
   });

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-02T12:57:19.421Z",
-  "totalVerified": 2911,
+  "updatedAt": "2026-12-26T02:34:31.858Z",
+  "totalVerified": 3275,
   "argentinaVerified": 224,
   "radiosVerified": 20,
   "mirrorGroups": 81,
@@ -16,7 +16,8 @@
     "Infantil": 140,
     "Documentales y Cultura": 155,
     "Radios Argentina": 20,
-    "Películas": 335
+    "Películas": 335,
+    "Italia": 364
   },
   "sources": [
     {
@@ -139,6 +140,21 @@
       "url": "APK:Mariantv_plus/assets/live_channels.json",
       "fetchedCount": 3537,
       "verifiedAdded": 535
+    },
+    {
+      "tag": "tundrak_italia",
+      "url": "https://raw.githubusercontent.com/Tundrak/IPTV-Italia/main/iptvitaplus.m3u",
+      "fetchedCount": 71
+    },
+    {
+      "tag": "free_it",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8",
+      "fetchedCount": 440
+    },
+    {
+      "tag": "iptv_it",
+      "url": "https://iptv-org.github.io/iptv/countries/it.m3u",
+      "fetchedCount": 381
     }
   ]
 }

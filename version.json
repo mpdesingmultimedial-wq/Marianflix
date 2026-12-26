@@ -1,8 +1,8 @@
 {
-  "versionCode": 240,
-  "versionName": "2.4.0",
+  "versionCode": 250,
+  "versionName": "2.5.0",
   "apkUrl": "https://github.com/mpdesingmultimedial-wq/Marianflix/releases/latest/download/Marianflix.apk",
-  "notes": "Nueva sección de TV en Vivo: 🇮🇹 Italia (71 canales de Tundrak/IPTV-Italia, con los 18 canales abiertos primero).",
+  "notes": "🇮🇹 Italia reparado con 364 canales HLS verificados a nivel de paquete de video (Rai 1/2/3, Rete 4 HD, Canale 5 HD, Italia 1 HD, La7, Nove, Sky, Discovery, TV2000, RTL 102.5 y más). Se eliminaron 54 canales caídos/geobloqueados de Tundrak y se corrigió la detección de MIME DASH/HLS en el reproductor.",
   "force": false,
-  "sha256": "214d299466c08ea940a254203529a94fd6198f51cfd9158aa2875d9325d18810"
+  "sha256": "1f3345c70e097e42819665eca0ed7a498412706f6369543b1b6e5d6281db295b"
 }

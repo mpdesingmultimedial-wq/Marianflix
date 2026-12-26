@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23080D1C'/%3E%3Crect x='2' y='2' width='104' height='104' rx='22' fill='none' stroke='%23ffffff' stroke-opacity='.22' stroke-width='2'/%3E%3Cpath d='M21 78V30h9l9 22 9-22h9v48h-8V47l-8 18h-4l-8-18v31z' fill='%23E50914'/%3E%3Cpath d='M61 78V30h26l-4 9H69v11h13l-4 9H69v19z' fill='%23FFFFFF'/%3E%3Cpath d='M74 66l11 6-11 6z' fill='%2300E5FF'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
   <script src="catalog-fallback.js"></script>
   <style>
     :root {
@@ -2918,6 +2919,7 @@
       state.liveCategories = [
         { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
         { id: "__ARGENTINA__", name: "Argentina" },
+        { id: "__ITALIA__", name: "🇮🇹 Italia" },
         { id: "__MARIANTV__", name: "MarianTV+ (Directo)" },
         ...(SNAP.liveCategories || [])
           .filter(c => String(c.id) !== "76182")
@@ -3062,6 +3064,9 @@
       if (cid === "__ALL_MERGED__" || cid === "__MARIANTV__" || cid === "76182") return list;
       if (cid === "__ARGENTINA__") {
         return list.filter(c => /argentina/i.test(String(c.category || "")) || /\b(telefe|el trece|eltrece|tn|c5n|a24|cronica|crónica|américa tv|america tv|canal 9|tv pública|tyc|net tv|canal 26)\b/i.test(String(c.name || c.title || "")));
+      }
+      if (cid === "__ITALIA__") {
+        return list.filter(c => /italia/i.test(String(c.category || "")));
       }
       if (cid === "__SUDAMERICA__") {
         return list.filter(c => /argentina/i.test(String(c.category || "")));
@@ -3810,15 +3815,16 @@
       [
         { id: "__ALL_MERGED__", name: "Todos (Fusión)" },
         { id: "__ARGENTINA__", name: "🇦🇷 Argentina" },
+        { id: "__ITALIA__", name: "🇮🇹 Italia" },
         { id: "__FAVS__", name: "♥ Favoritos" },
         { id: "__MARIANTV__", name: "MarianTV+ (Directo)" },
         ...rawCats
       ].forEach(c => {
         const cid = String(c.id);
-        const normName = String(c.name || "").trim().toLowerCase().replace(/^🇦🇷\s*/, "");
-        if (!seenCat.has(cid) && !(cid !== "__ARGENTINA__" && normName === "argentina")) {
+        const normName = String(c.name || "").trim().toLowerCase().replace(/^[🇦🇷🇮🇹\s]+/, "");
+        if (!seenCat.has(cid) && !(cid !== "__ARGENTINA__" && normName === "argentina") && !(cid !== "__ITALIA__" && normName === "italia")) {
           seenCat.add(cid);
-          baseList.push({ id: cid, name: cid === "__ARGENTINA__" ? "🇦🇷 Argentina" : c.name });
+          baseList.push({ id: cid, name: cid === "__ARGENTINA__" ? "🇦🇷 Argentina" : (cid === "__ITALIA__" ? "🇮🇹 Italia" : c.name) });
         }
       });
       const cats = baseList;
@@ -4762,6 +4768,7 @@
     let activePlayer = {
       mpegtsPlayer: null,
       hlsPlayer: null,
+      dashPlayer: null,
       playKey: "",
       title: "",
       isLive: false,
@@ -4805,6 +4812,10 @@
       if (activePlayer.hlsPlayer) {
         try { activePlayer.hlsPlayer.destroy(); } catch (_) {}
         activePlayer.hlsPlayer = null;
+      }
+      if (activePlayer.dashPlayer) {
+        try { activePlayer.dashPlayer.reset(); } catch (_) {}
+        activePlayer.dashPlayer = null;
       }
       const video = document.getElementById("videoEl");
       video.onerror = null;
@@ -5842,6 +5853,7 @@
         updateQualityButtonLabels();
 
         const isDirectMp4 = /\.(mp4|webm|mkv)(\?|$)/i.test(rawLiveUrl);
+        const isDashMpd = /\.mpd(\?|$)/i.test(rawLiveUrl);
         const isDirectAudio = !/\.m3u8/i.test(rawLiveUrl) && /\.(mp3|aac|ogg)(\?|$)|livestream-redirect|\/stream(\?|$)|\/listen(\?|$)|icecast|sc_rad/i.test(rawLiveUrl);
         const isRawTs = /\.ts(\?|$)/i.test(rawLiveUrl) && !/\.m3u8/i.test(rawLiveUrl);
         const RETRY_DELAYS = [1500, 2500, 4000, 6000, 8000, 10000];
@@ -5904,6 +5916,22 @@
               scheduleRetry(useProxy);
             };
             video.play().catch(() => {});
+            return;
+          }
+
+          if (isDashMpd && window.dashjs) {
+            try {
+              const dPlayer = dashjs.MediaPlayer().create();
+              activePlayer.dashPlayer = dPlayer;
+              dPlayer.initialize(video, rawLiveUrl, true);
+              video.onplaying = armStableReset;
+              dPlayer.on(dashjs.MediaPlayer.events.ERROR, () => {
+                scheduleRetry(false, "Señal DASH no disponible en este navegador/región...");
+              });
+              video.play().catch(() => {});
+            } catch (_) {
+              showSeekToast("⚠ No se pudo reproducir stream DASH (.mpd)");
+            }
             return;
           }
 

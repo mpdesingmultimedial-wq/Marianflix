@@ -1,8 +1,8 @@
 {
-  "versionCode": 230,
-  "versionName": "2.3.0",
+  "versionCode": 240,
+  "versionName": "2.4.0",
   "apkUrl": "https://github.com/mpdesingmultimedial-wq/Marianflix/releases/latest/download/Marianflix.apk",
-  "notes": "Corrección de contraseña de proxy con '+', detección inmediata de proxy 407 y conexión autónoma rápida por semillas (sin depender de Oxylabs) + mejoras de DNS DoH.",
+  "notes": "Nueva sección de TV en Vivo: 🇮🇹 Italia (71 canales de Tundrak/IPTV-Italia, con los 18 canales abiertos primero).",
   "force": false,
-  "sha256": "7b1226eae67bb84daa8fe272f8c6fa9cb1c264e29dc5fa9285573049d35a5428"
+  "sha256": "214d299466c08ea940a254203529a94fd6198f51cfd9158aa2875d9325d18810"
 }

@@ -5000,7 +5000,16 @@
       setWebLiveDrawerStep(webLiveDrawerStep === 0 ? 1 : 0);
     }
 
+    let webDrawerAutoTuneTimer = null;
+    function cancelWebDrawerAutoTune() {
+      if (webDrawerAutoTuneTimer) {
+        clearTimeout(webDrawerAutoTuneTimer);
+        webDrawerAutoTuneTimer = null;
+      }
+    }
+
     function setWebLiveDrawerStep(step) {
+      cancelWebDrawerAutoTune();
       webLiveDrawerStep = Math.max(0, Math.min(2, step));
       const el = document.getElementById("liveSideDrawer");
       if (!el) return;
@@ -5104,7 +5113,7 @@
             <div class="live-drawer-title">${escapeHtml(catTitle)} (${chs.length})</div>
             ${webLiveDrawerStep === 1 ? `<button class="flow-pill" style="padding:4px 10px;font-size:11px;" onclick="setWebLiveDrawerStep(2)">◄ Categorías</button>` : ""}
           </div>
-          <div class="live-drawer-hint">${webLiveDrawerStep === 1 ? "◄ Categorías • ▲/▼ Elegir • Enter Ver • ► Cerrar" : "► Volver a canales • Enter Elegir categoría"}</div>
+          <div class="live-drawer-hint">${webLiveDrawerStep === 1 ? "◄ Categorías • ▲/▼ Cambiar • Enter/► Cerrar" : "► Volver a canales • Enter Elegir categoría"}</div>
           <div style="padding:4px 10px 4px;">
             <input
               type="text"
@@ -5126,7 +5135,7 @@
               const isFoc = webLiveDrawerStep === 1 && idx === webLiveDrawerChIdx;
               const isFavStar = isLiveFav(code) ? `<span style="color:#ff4d57;font-weight:900;">♥</span>` : "";
               return `
-                <button class="live-drawer-item ${isAct ? "active" : ""} ${isFoc ? "focused" : ""}" data-idx="${idx}" onclick="startLivePlayback('${escapeHtml(code)}','${escapeHtml(name)}');setWebLiveDrawerStep(0);">
+                <button class="live-drawer-item ${isAct ? "active" : ""} ${isFoc ? "focused" : ""}" data-idx="${idx}" onclick="cancelWebDrawerAutoTune();if('${escapeHtml(code)}'!==String(activePlayer.liveCode)){startLivePlayback('${escapeHtml(code)}','${escapeHtml(name)}');}setWebLiveDrawerStep(0);">
                   <span class="ld-num">${escapeHtml(num)}</span>
                   <div style="flex:1;min-width:0;">
                     <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(name)}</div>
@@ -5246,21 +5255,43 @@
             const delta = ev.key === "ArrowDown" ? 1 : -1;
             if (webLiveDrawerStep === 1) {
               const chs = getWebLiveDrawerChannels();
-              if (chs.length) webLiveDrawerChIdx = (webLiveDrawerChIdx + delta + chs.length) % chs.length;
+              if (chs.length) {
+                webLiveDrawerChIdx = (webLiveDrawerChIdx + delta + chs.length) % chs.length;
+                renderWebLiveDrawer();
+                cancelWebDrawerAutoTune();
+                const target = chs[webLiveDrawerChIdx];
+                if (target) {
+                  const targetCode = String(target.channelCode || target.id);
+                  const targetName = target.name || target.title || "Canal";
+                  if (targetCode !== String(activePlayer.liveCode)) {
+                    webDrawerAutoTuneTimer = setTimeout(() => {
+                      webDrawerAutoTuneTimer = null;
+                      if (webLiveDrawerStep === 1 && activePlayer.isLive && targetCode !== String(activePlayer.liveCode)) {
+                        startLivePlayback(targetCode, targetName);
+                        renderWebLiveDrawer();
+                      }
+                    }, 350);
+                  }
+                }
+              }
             } else {
               const cats = getWebLiveDrawerCategories();
               if (cats.length) webLiveDrawerCatIdx = (webLiveDrawerCatIdx + delta + cats.length) % cats.length;
+              renderWebLiveDrawer();
             }
-            renderWebLiveDrawer();
             return;
           }
           if (ev.key === "Enter") {
             ev.preventDefault();
             if (webLiveDrawerStep === 1) {
+              cancelWebDrawerAutoTune();
               const chs = getWebLiveDrawerChannels();
               const ch = chs[webLiveDrawerChIdx];
               if (ch) {
-                startLivePlayback(ch.channelCode || ch.id, ch.name || ch.title || "Canal");
+                const code = String(ch.channelCode || ch.id);
+                if (code !== String(activePlayer.liveCode)) {
+                  startLivePlayback(code, ch.name || ch.title || "Canal");
+                }
                 setWebLiveDrawerStep(0);
               }
             } else {
@@ -5598,6 +5629,7 @@
 
     async function startVodPlayback(contentId, seriesId, title, fromStart) {
       closeDetail();
+      cancelWebDrawerAutoTune();
       destroyActivePlayers();
       stopLivePreview();
       const modal = document.getElementById("playerModal");
@@ -5783,6 +5815,7 @@
     }
 
     async function startLivePlayback(code, name, failedSet) {
+      cancelWebDrawerAutoTune();
       destroyActivePlayers();
       stopLivePreview();
       const sessionSeq = activePlayer.liveSessionSeq;
@@ -6079,6 +6112,7 @@
       if (!activePlayer.isLive && activePlayer.playKey && video.currentTime > 3) {
         saveProgress(activePlayer.playKey, video.currentTime, video.duration || activePlayer.durationSec, activePlayer.title, activePlayer.itemObj);
       }
+      cancelWebDrawerAutoTune();
       destroyActivePlayers();
       const wasLive = activePlayer.isLive;
       const lastLiveCode = activePlayer.liveCode;

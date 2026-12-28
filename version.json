@@ -1,8 +1,8 @@
 {
-  "versionCode": 250,
-  "versionName": "2.5.0",
+  "versionCode": 260,
+  "versionName": "2.6.0",
   "apkUrl": "https://github.com/mpdesingmultimedial-wq/Marianflix/releases/latest/download/Marianflix.apk",
-  "notes": "🇮🇹 Italia reparado con 364 canales HLS verificados a nivel de paquete de video (Rai 1/2/3, Rete 4 HD, Canale 5 HD, Italia 1 HD, La7, Nove, Sky, Discovery, TV2000, RTL 102.5 y más). Se eliminaron 54 canales caídos/geobloqueados de Tundrak y se corrigió la detección de MIME DASH/HLS en el reproductor.",
+  "notes": "TV en Vivo: ahora al bajar o subir por el menú lateral izquierdo los canales cambian automáticamente (debounce 350 ms para zapping fluido sin saturar el reproductor), evitando robo de foco del video de fondo.",
   "force": false,
-  "sha256": "1f3345c70e097e42819665eca0ed7a498412706f6369543b1b6e5d6281db295b"
+  "sha256": "30b1c3da6f3bebd22a852b0fbba52afa899408b833067bcd239bea8bf35b6fda"
 }
